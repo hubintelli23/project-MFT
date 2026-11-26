@@ -1,4 +1,4 @@
-/* MFT 블루잉크 : 천년청묵 · js/master.js · v0.9
+/* MFT 블루잉크 : 천년청묵 · js/master.js · v1.3
    마스터 모드(테스트 모드) — 단축키(기본: ` 백틱, data/config.js의 keys.master)로 켜고 끕니다.
    휴대폰은 설정(≡) 화면의 「마스터 모드」 버튼으로 켜고 끕니다.
    마스터 모드를 끄면 모든 치트가 즉시 꺼집니다. */
@@ -33,7 +33,10 @@ function buildMasterPanel(){const p=$('masterPanel');
     <button data-a="b50">보스 HP 50%</button><button data-a="b10">보스 HP 30%</button>
     <button data-a="groggy">보스 무력화</button><button data-a="items">아이템 생성</button><button data-a="bkill">보스 처치</button>
   </div>
-  <div class="mfoot">\` 키로 켜기/끄기 · 사용하면 결과 화면에 표시됩니다</div>`;
+  <div class="msec">동료 해금 (4번 슬롯)</div>
+  <div class="mrow"><button data-a="gunlock">동료 전부 해금</button><button data-a="greset">해금 초기화</button></div>
+  <div class="mrow" id="mGuests"></div>
+  <div class="mfoot"><span id="mfootMsg"></span><br>\` 키 · 타이틀 「마스터 모드」 버튼으로 켜기/끄기 · 사용하면 결과 화면에 표시됩니다</div>`;
   $('mBk').addEventListener('input',e=>setMasterBaek(+e.target.value));
   $('mCl').addEventListener('input',e=>{if(P){P.clarity=+e.target.value;$('mClVal').textContent=Math.round(P.clarity);}});
   $('mSp').addEventListener('input',e=>{MASTER.speed=+e.target.value;$('mSpVal').textContent=MASTER.speed.toFixed(2)+'×';});
@@ -43,12 +46,19 @@ function buildMasterPanel(){const p=$('masterPanel');
   p.querySelectorAll('.mt').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.k;MASTER[k]=!MASTER[k];if(k==='baekLock')MASTER.baekVal=P.baek;syncMaster();}));
   p.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>masterAction(b.dataset.a)));
   p.addEventListener('pointerdown',e=>e.stopPropagation());}
+/* 동료 하나씩 해금 */
+function buildMasterGuests(){const box=$('mGuests');if(!box)return;const un=guestUnlocked();box.innerHTML=Object.keys(GUESTS).map(id=>`<button data-g="${id}" class="${un.includes(id)?'on':''}">${GUESTS[id].name}${un.includes(id)?' ✓':''}</button>`).join('');
+  box.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.g;const a=guestUnlocked();if(a.includes(id))guestSaveUnlocked(a.filter(x=>x!==id));else guestUnlock(id,true);if(guestSelected()===''&&false);refreshTitle();buildMasterGuests();}));}
+function masterMsg(t){if(state&&state.running&&P)popNum(P.x,2.6,P.z,t,'info');else{const f=$('mfootMsg');if(f){f.textContent=t;}}}
 function setMasterBaek(v){if(!P)return;P.baek=v;MASTER.baekVal=v;syncMaster();}
-function syncMaster(){$('masterPanel').hidden=!MASTER.on;$('masterTag').hidden=!MASTER.on;$('masterTg').textContent=MASTER.on?'켜기':'끄기';$('masterTg').classList.toggle('on',MASTER.on);
+function syncMaster(){$('masterPanel').hidden=!MASTER.on;if(MASTER.on)buildMasterGuests();const tm=document.getElementById('titleMaster');if(tm)tm.textContent=MASTER.on?'마스터 모드 끄기':'마스터 모드';$('masterTag').hidden=!MASTER.on;$('masterTg').textContent=MASTER.on?'켜기':'끄기';$('masterTg').classList.toggle('on',MASTER.on);
   document.querySelectorAll('#masterPanel .mt').forEach(b=>b.classList.toggle('on',!!MASTER[b.dataset.k]));
   if(P){$('mBk').value=Math.round(P.baek);$('mBkVal').textContent=Math.round(P.baek)+'%';}}
 function toggleMaster(){MASTER.on=!MASTER.on;if(MASTER.on)MASTER.used=true;syncMaster();if(state&&state.running)banner(MASTER.on?'마스터 모드 ON — 테스트 치트 사용 가능':'마스터 모드 OFF — 모든 치트 해제',1.8);}
-function masterAction(a){if(!state||!state.running||!P)return;
+function masterAction(a){
+  if(a==='gunlock'){guestUnlockAll();refreshTitle();buildMasterGuests();masterMsg('동료 10명 전부 해금 — 타이틀 「동료 편성」에서 선택');return;}
+  if(a==='greset'){guestResetUnlock();refreshTitle();buildMasterGuests();masterMsg('동료 해금 초기화');return;}
+  if(!state||!state.running||!P)return;
   if(a==='sw')P.sw=100;
   else if(a==='heal'){P.hp=P.maxHp;for(const id of PARTY_ORDER){if(id!==P.char)PARTY[id].hp=PARTY[id].maxHp;}popNum(P.x,2.6,P.z,'파티 전원 회복','info');}
   else if(a==='shield')P.shield=P.maxShield;

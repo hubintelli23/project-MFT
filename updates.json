@@ -1,8 +1,40 @@
 {
   "project": "MFT 블루잉크 : 천년청묵 — 전투 체험판",
-  "currentVersion": "v1.2",
+  "currentVersion": "v1.3",
   "rule": "새 버전을 만들 때마다 updates 맨 앞에 항목을 추가합니다. files.added = 새로 생긴 파일, files.changed = 내용이 바뀌어 버전이 올라간 파일, files.removed = 삭제된 파일",
   "updates": [
+    {
+      "version": "v1.3",
+      "date": "2026-11-26",
+      "title": "타이틀 마스터 모드 · 해금 동료(4번 슬롯)",
+      "changes": [
+        "타이틀 화면에 「마스터 모드」 버튼 추가 — 타이틀에서도 마스터 패널을 열 수 있음 (` 키도 동작)",
+        "5대 가문 가주(청류 · 백진 · 자영 · 이겸 · 사현) · 심원회(윤재 · 설령 · 무하 · 연휘 · 도윤) 처치 시 동료로 해금 (브라우저에 저장)",
+        "타이틀 「동료 편성」에서 해금 동료 1명을 4번 슬롯에 편성 — 키 4 또는 파티 칸 탭으로 교대",
+        "동료별 1~4타 · 강공격 · 점프 공격 · 점프 강공격 · Q/E · 궁극기 — 설정 문서의 기술 이름 사용",
+        "마스터 모드: 동료 전부 해금 · 한 명씩 해금/잠금 · 해금 초기화"
+      ],
+      "files": {
+        "added": [
+          "data/guests.js",
+          "js/guests.js"
+        ],
+        "changed": [
+          "index.html",
+          "README.md",
+          "updates.json",
+          "css/style.css",
+          "data/config.js",
+          "js/version.js",
+          "js/player.js",
+          "js/boss.js",
+          "js/party.js",
+          "js/master.js",
+          "js/main.js"
+        ],
+        "removed": []
+      }
+    },
     {
       "version": "v1.2",
       "date": "2026-11-21",

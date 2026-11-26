@@ -1,4 +1,4 @@
-/* MFT 블루잉크 : 천년청묵 · js/main.js · v1.1
+/* MFT 블루잉크 : 천년청묵 · js/main.js · v1.3
    진행(스토리 모드 · 보스 선택 · 웨이브 · 보스) · 카메라 · 화면 전환 · 게임 루프 */
 'use strict';
 /* ================= 진행 ================= */
@@ -17,7 +17,13 @@ function curStage(){return STAGES.find(s=>s.id===state.stageId)||STAGES[0];}
 function storyLoad(){try{return Math.max(0,Math.min(STORY.length-1,+(localStorage.getItem('blueink-story')||0)))}catch(_){return 0;}}
 function storySave(i){try{localStorage.setItem('blueink-story',String(i));}catch(_){}}
 function startStory(i){selMode='story';selChapter=i;selStage=STORY[i].stage;$('title').hidden=true;$('result').hidden=true;resetGame();startGame();}
-function refreshTitle(){const n=storyLoad();const c=$('storyCont');c.hidden=n<=0;c.textContent='이어하기 — '+STORY[n].title;}
+function refreshTitle(){const n=storyLoad();const c=$('storyCont');c.hidden=n<=0;c.textContent='이어하기 — '+STORY[n].title;buildGuestList();}
+/* ---------- 동료 편성 (4번 슬롯) ---------- */
+function buildGuestList(){const sel=guestSelected(),un=guestUnlocked();const ids=Object.keys(GUESTS);let grp='';
+  $('guestList').innerHTML=`<button class="gst${sel?'':' on'}" data-g=""><b>없음</b><span>연우 · 연하 · 매향 3인</span></button>`+ids.map(id=>{const G=GUESTS[id],ok=un.includes(id);
+    return `<button class="gst${sel===id?' on':''}${ok?'':' lock'}" data-g="${id}" ${ok?'':'disabled'} style="--c:#${G.color.toString(16).padStart(6,'0')}"><b>${ok?G.name:'？？？'}</b><span>${ok?G.role:G.group+' · '+BOSSES[G.boss].name+' 처치 시 해금'}</span></button>`;}).join('');
+  document.querySelectorAll('#guestList .gst').forEach(b=>b.addEventListener('click',()=>{if(b.disabled)return;guestSetSelected(b.dataset.g);buildGuestList();}));
+  $('guestList').dataset.count=un.length;}
 
 function update(dt){state.time+=dt;
   for(let i=timers.length-1;i>=0;i--){timers[i].t-=dt;if(timers[i].t<=0){const f=timers[i].fn;timers.splice(i,1);f();}}
@@ -48,6 +54,7 @@ $('resumeBtn').addEventListener('click',()=>togglePause());
 $('restartBtn').addEventListener('click',()=>{$('pauseScr').hidden=true;resetGame();startGame();});
 $('stageList').innerHTML=STAGES.map((st,i)=>(st.group&&(i===0||STAGES[i-1].group!==st.group)?`<div class="stgGroup">${st.group}</div>`:'')+`<button class="stg" data-i="${i}"><b>${i+1}. ${st.name} — ${BOSSES[st.boss].name}</b><span>${st.sub}</span><small>${st.tip}</small></button>`).join('');
 document.querySelectorAll('#stageList .stg').forEach(b=>b.addEventListener('click',()=>{selMode='single';selStage=STAGES[+b.dataset.i].id;$('title').hidden=true;resetGame();startGame();}));
+$('titleMaster').addEventListener('click',()=>toggleMaster());
 $('storyNew').addEventListener('click',()=>{storySave(0);startStory(0);});
 $('storyCont').addEventListener('click',()=>startStory(storyLoad()));
 $('titleBtn').addEventListener('click',()=>{$('result').hidden=true;resetGame();refreshTitle();$('title').hidden=false;});
@@ -72,7 +79,7 @@ function resetGame(){if(dialogOpen){dialogOpen=false;dlgQ=[];dlgEnd=null;$('dial
   if(boss)for(const k of['shadowM','borderM','wardM','thread'])if(boss[k])scene.remove(boss[k]);clearCjRings();for(const n of nums)n.el.remove();nums.length=0;boss=null;$('bhud').hidden=true;init();}
 function init(){MASTER.used=MASTER.on;$('verTxt').textContent=GAME_VERSION;$('verList').textContent=Object.entries(FILE_VERSIONS).map(([f,v])=>f+' '+v).join(' · ');stats={time:0,dmg:0,kills:0,blooms:0,parries:0,sways:0,groggy:0,joints:0,ults:0,purified:0,taken:0,switches:0,countered:0,runeBreak:0,items:0,swaps:0};flags={};
   state={mode:selMode,chapter:selChapter,proDone:selMode!=='story',stageId:selStage,slowT:0,invertT:0,lockTagT:0,lockSwT:0,blankT:0,time:0,running:false,paused:false,mapOpen:false,over:false,win:false,stage:'wave',dirT:0,wi:0,lastSpawn:0,runeWaveT:4,bcallT:0};
-  P=newPlayer();PARTY=newParty();clearParty();brushW.visible=true;swordW.visible=false;pMesh.rotation.x=0;camX=P.x;camZ=P.z;hitstop=0;
+  setPartyOrder(guestSelected());P=newPlayer();PARTY=newParty();clearParty();brushW.visible=true;swordW.visible=false;pMesh.rotation.x=0;camX=P.x;camZ=P.z;hitstop=0;
   for(const k in uiCache)delete uiCache[k];$('banner').style.opacity=0;$('say').style.opacity=0;}
 function startGame(){state.running=true;setTheme(curStage().theme);
   if(!curStage().waves&&state.mode!=='story')later(0.3,()=>banner('전투 — C 가드(맞기 직전 = 패링) · Shift 회피(타이밍 = 스웨이) · 강공격 = 가드파쇄 · Z/X/V 공동 오의',5));

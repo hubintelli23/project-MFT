@@ -1,4 +1,4 @@
-/* MFT 블루잉크 : 천년청묵 · data/config.js · v0.9
+/* MFT 블루잉크 : 천년청묵 · data/config.js · v1.3
    기본 수치 · 조작 키. 숫자만 바꿔도 게임에 바로 반영됩니다. */
 'use strict';
 const CONFIG={
@@ -92,7 +92,7 @@ const CONFIG={
     jointYeonha:'KeyZ',     // 공동 오의: 연우 & 연하 (연하 지원 게이지 가득)
     jointMae:'KeyX',        // 공동 오의: 연우 & 매향 (매향 지원 게이지 가득)
     jointAll:'KeyV',        // 삼인 공동 오의 『삼라만화 : 개화』
-    swap:['Digit1','Digit2','Digit3'],         // 교대: 1 연우 · 2 연하 · 3 매향
+    swap:['Digit1','Digit2','Digit3','Digit4'],   // 교대: 1 연우 · 2 연하 · 3 매향 · 4 해금 동료
     jumpStrong:['ControlLeft','ControlRight'],  // 공중에서 이 키 + 좌클릭 = 점프 강공격
     interact:'KeyF',        // 아이템 줍기 · 상호작용
     map:'KeyM',             // 지도

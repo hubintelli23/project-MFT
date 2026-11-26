@@ -1,4 +1,4 @@
-/* MFT 블루잉크 : 천년청묵 · css/style.css · v1.1
+/* MFT 블루잉크 : 천년청묵 · css/style.css · v1.3
    화면 디자인(HUD · 버튼 · 대화창 · 타이틀) */
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;overflow:hidden;background:#e9e3d5;font-family:'Noto Sans KR',system-ui,sans-serif;color:#1a1816;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
@@ -177,3 +177,11 @@ html,body{width:100%;height:100%;overflow:hidden;background:#e9e3d5;font-family:
 /* v1.1 하야 — 청염의 백지화 (HUD · 화면이 흑백으로 지워짐) · 보스 목록 묶음 제목 */
 body.blank .hud,body.blank #party{opacity:.12;transition:opacity .3s}body.blank canvas{filter:grayscale(1) contrast(1.15)}
 .stgGroup{margin:10px 0 2px;font:800 13px 'Nanum Myeongjo',serif;letter-spacing:.15em;color:#1f5a80;text-align:left}
+/* v1.3 타이틀 마스터 모드 · 동료 편성 */
+#masterPanel{z-index:40}
+#guestList{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px;max-width:560px;margin:0 auto}
+.gst{display:grid;text-align:left;padding:7px 9px;border:2px solid #141414;border-left:6px solid var(--c,#141414);background:rgba(255,255,255,.45);cursor:pointer;font-family:'Noto Sans KR',sans-serif}
+.gst b{font:800 14px 'Nanum Myeongjo',serif}.gst span{font-size:10px;opacity:.7;line-height:1.3}
+.gst.on{background:#141414;color:#ece6d8}.gst.lock{opacity:.45;cursor:not-allowed;border-left-color:#8a857c}
+#party .gtag{font-style:normal;font-size:8px;font-weight:900;background:#141414;color:#ece6d8;padding:0 3px;margin-left:2px;border-radius:2px}
+#masterPanel #mGuests{margin-top:4px;grid-template-columns:repeat(3,1fr)}#masterPanel #mGuests button.on{border-color:#6fe0b8;color:#6fe0b8}

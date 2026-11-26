@@ -1,18 +1,19 @@
-/* MFT 블루잉크 : 천년청묵 · js/version.js · v1.2
+/* MFT 블루잉크 : 천년청묵 · js/version.js · v1.3
    게임 전체 버전과 파일별 버전 목록.
    파일을 고치면: 그 파일 첫 줄의 버전 + 아래 목록 + index.html의 ?v= 값을 함께 올려주세요. */
 'use strict';
-const GAME_VERSION='v1.2';
+const GAME_VERSION='v1.3';
 const FILE_VERSIONS={
-  'index.html':'v1.2',
-  'css/style.css':'v1.1',
-  'js/version.js':'v1.1',
-  'data/config.js':'v0.9',
+  'index.html':'v1.3',
+  'css/style.css':'v1.3',
+  'js/version.js':'v1.3',
+  'data/config.js':'v1.3',
   'data/skills.js':'v0.9',
   'data/characters.js':'v1.1',
   'data/enemies.js':'v1.1',
   'data/dialog.js':'v1.2',
   'data/story.js':'v1.1',
+  'data/guests.js':'v1.3',
   'data/items.js':'v0.5',
   'js/core.js':'v0.8',
   'js/assets/effects.js':'v0.8',
@@ -20,10 +21,10 @@ const FILE_VERSIONS={
   'js/assets/weapons.js':'v1.1',
   'js/assets/avatars.js':'v1.1',
   'js/state.js':'v1.1',
-  'js/player.js':'v1.0',
+  'js/player.js':'v1.3',
   'js/combat.js':'v1.1',
   'js/enemies.js':'v1.1',
-  'js/boss.js':'v1.1',
+  'js/boss.js':'v1.3',
   'js/bosses/baekjin.js':'v1.0',
   'js/bosses/cheonjehyeok.js':'v1.0',
   'js/bosses/zayeong.js':'v1.0',
@@ -33,9 +34,10 @@ const FILE_VERSIONS={
   'js/bosses/simwon.js':'v1.1',
   'js/bosses/flames.js':'v1.1',
   'js/bosses/baekmyeong.js':'v1.1',
-  'js/party.js':'v1.0',
+  'js/party.js':'v1.3',
   'js/items.js':'v0.5',
-  'js/master.js':'v0.9',
+  'js/master.js':'v1.3',
   'js/ui.js':'v1.1',
-  'js/main.js':'v1.1',
+  'js/guests.js':'v1.3',
+  'js/main.js':'v1.3',
 };

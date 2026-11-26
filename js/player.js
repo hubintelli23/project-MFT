@@ -1,9 +1,9 @@
-/* MFT 블루잉크 : 천년청묵 · js/player.js · v1.0
+/* MFT 블루잉크 : 천년청묵 · js/player.js · v1.3
    연우의 행동 · 스킬 · 전환 · 점프 · 궁극기 */
 'use strict';
 /* ================= 플레이어 수치 ================= */
 function stageOf(){return P.hwag?4:Math.min(3,Math.floor(P.baek/25));}
-function skillId(k){return P.char==='yeonha'?'h'+k:P.char==='maehyang'?'m'+k:(P.mode==='brush'?'b':'s')+k;}
+function skillId(k){return GUESTS[P.char]?P.char+'_'+k:P.char==='yeonha'?'h'+k:P.char==='maehyang'?'m'+k:(P.mode==='brush'?'b':'s')+k;}
 function atkSpd(){return(P.stage>=3?1.25:1)*(P.critBuff>0?1.15:1)*(P.nokgi>0&&P.char==='yeonwoo'?CONFIG.nokgi.speedMul:1);}
 function pdmg(base,critAdd=0){let m=1;if(P.stage>=4)m*=1.3;if(P.nokgi>0&&P.char==='yeonwoo')m*=CONFIG.nokgi.damageMul;const cc=0.08+critAdd+(P.stage>=2?0.2:0)+(P.critBuff>0?0.35:0);let crit=Math.random()<cc||P.maeBuff>0;if(PARTY.critNext&&P.char==='yeonwoo'&&P.mode==='sword'){crit=true;PARTY.critNext=false;popNum(P.x,2.6,P.z,'적청인과 — 확정 치명타','info');}return{v:base*m*(crit?1.7:1)*rand(0.92,1.08),crit};}
 function addShield(v){P.shield=Math.min(P.maxShield,P.shield+v);}
@@ -258,7 +258,7 @@ function animatePlayer(dt){updateCameos(dt);const PMe=PM,p=PMe.userData,piv=p.pi
   if(a&&a.name==='atk'){const def=a.def,k=easeOut(clamp(a.t/a.hitAt,0,1));snap=true;lean=0.15;
     if(def.vert||def.cross){rx=-PI*0.95+PI*0.85*k;ry=def.cross?(a.t>a.hitAt?-0.6:0.6):0;}
     else if(def.spin){spin=k*TAU;rx=-PI/2;ry=0.9;}
-    else{const sw=def.swing;rx=-PI/2+0.1;ry=sw[0]+(sw[1]-sw[0])*k;}}
+    else{const sw=def.swing||[-1,1];rx=-PI/2+0.1;ry=sw[0]+(sw[1]-sw[0])*k;}}
   else if(a&&a.name==='plunge'){lean=0.3;rx=-PI*0.95;ry=0;snap=true;}
   else if(a&&a.name==='dodge'){lean=0.4;rx=-0.6;}
   else if(!a&&P.y>0.05){rx=-1.0;lean=0.1;}

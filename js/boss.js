@@ -1,4 +1,4 @@
-/* MFT 블루잉크 : 천년청묵 · js/boss.js · v1.1
+/* MFT 블루잉크 : 천년청묵 · js/boss.js · v1.3
    보스 공통(등장 · 행동 · 연출 · 격파) + 청류 패턴 · 페이즈 · 인화 룬
    다른 보스는 js/bosses/ 폴더 — BOSS_INIT · BOSS_AI · BOSS_ANIM 목록에 등록 */
 'use strict';
@@ -94,7 +94,7 @@ function animBoss(b,dt){if(b.id!=='cheongryu'){(BOSS_ANIM[b.id]||animHumanBoss)(
   u.bubble.material.opacity=b.runeActive?0.16+0.05*Math.sin(state.time*4):0;
   u.stanceM.material.opacity=b.stance>0?0.28+0.1*Math.sin(state.time*12):0;
   u.dragon.visible=b.p2;if(b.p2)u.dragon.rotation.y+=dt*1.6;}
-function bossDefeated(b){state.win=true;cancelStrikes(b);b.action=null;b.stance=0;b.pulling=0;b.armorT=0;bossArmorFx(b);
+function bossDefeated(b){state.win=true;{const gid=guestOfBoss(b.id);if(gid)guestUnlock(gid);}cancelStrikes(b);b.action=null;b.stance=0;b.pulling=0;b.armorT=0;bossArmorFx(b);
   const u=b.mesh.userData;b.mesh.rotation.x=0.5;b.mesh.position.y=-0.35;if(u.dragon)u.dragon.visible=false;if(u.bubble)u.bubble.material.opacity=0;if(u.stanceM)u.stanceM.material.opacity=0;u.stars.visible=false;
   if(BOSS_DEFEAT[b.id])BOSS_DEFEAT[b.id](b);for(const e of enemies)if(!e.dead&&e!==b)killE(e,true);
   for(const r of runes){scene.remove(r.g);scene.remove(r.beam);}runes.length=0;

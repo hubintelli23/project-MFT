@@ -1,8 +1,9 @@
-/* MFT 블루잉크 : 천년청묵 · js/party.js · v1.0
+/* MFT 블루잉크 : 천년청묵 · js/party.js · v1.3
    교대 시스템 — 연우 · 연하 · 매향 (1·2·3 교대, 교대 진입 공격, 쓰러지면 자동 교대, 지원 개입)
    연하·매향의 전투 기술 · 매화 진. 수치는 data/skills.js · data/characters.js · data/config.js */
 'use strict';
-const PARTY_ORDER=['yeonwoo','yeonha','maehyang'];
+let PARTY_ORDER=['yeonwoo','yeonha','maehyang'];   // v1.3: 4번 슬롯에 해금 동료(js/guests.js)가 들어갈 수 있음
+function setPartyOrder(guest){PARTY_ORDER=['yeonwoo','yeonha','maehyang'];if(guest&&GUESTS[guest]){PARTY_ORDER.push(guest);if(!MESH[guest]){MESH[guest]=guestMesh(guest);MESH[guest].visible=false;scene.add(MESH[guest]);}}buildPartyHud();}
 let PARTY=null;
 function newParty(){const p={critNext:false,sup:{yeonha:0,maehyang:0},samraUsed:false};for(const id of PARTY_ORDER){const C=CHARACTERS[id];p[id]={hp:C.hp,maxHp:C.hp,ult:0,mode:'brush'};}return p;}
 
@@ -17,19 +18,20 @@ function updateCameos(dt){for(const id in cameos){const c=cameos[id];c.t-=dt;if(
 /* ---------- 교대 ---------- */
 function saveChar(){const m=PARTY[P.char];m.hp=P.hp;m.maxHp=P.maxHp;m.ult=P.ult;if(P.char==='yeonwoo')m.mode=P.mode;}
 function loadChar(id){const m=PARTY[id];P.char=id;P.hp=m.hp;P.maxHp=m.maxHp;P.ult=m.ult;P.mode=id==='yeonwoo'?m.mode:id;
-  for(const k of PARTY_ORDER){MESH[k].visible=k===id||!!cameos[k];if(k===id)delete cameos[k];}PM=MESH[id];PM.rotation.set(0,P.ang,0);
+  for(const k in MESH){MESH[k].visible=k===id||!!cameos[k];if(k===id)delete cameos[k];}PM=MESH[id];PM.rotation.set(0,P.ang,0);
   if(id==='yeonwoo'){brushW.visible=P.mode==='brush';swordW.visible=P.mode==='sword';}}
 function trySwap(idx){const id=PARTY_ORDER[idx];if(!id||!state.running||state.paused||state.mapOpen||dialogOpen||P.dead||state.win)return false;
   if(id===P.char||PARTY[id].hp<=0||P.cds.swap>0||(P.act&&P.act.name==='ult')){flashSwap(idx);return false;}
   if(state.lockTagT>0){popNum(P.x,2.6,P.z,'교대 봉인 — 기억의 거울','immune');flashSwap(idx);return false;}state.lastSwT=state.time;doSwap(id,false);return true;}
 function doSwap(id,forced){const ox=P.x,oz=P.z;saveChar();if(PARTY[P.char].hp>0&&!forced)burst(ox,1.1,oz,CHARACTERS[P.char].color,10,4,0.4,0.5);
   loadChar(id);P.cds.swap=CONFIG.party.swapCd;P.act=null;P.queue=null;P.stagger=0;P.lastIdx=-1;P.comboT=0;P.iframe=Math.max(P.iframe,CONFIG.party.swapIframe);if(forced)P.invuln=Math.max(P.invuln,1.5);
-  stats.swaps++;tagIn(id);if(!forced)say(CHARACTERS[id].name,DIALOG.swapLines[id],1.6);}
+  stats.swaps++;tagIn(id);if(!forced&&DIALOG.swapLines[id])say(CHARACTERS[id].name,DIALOG.swapLines[id],1.6);}
 function flashSwap(idx){const el=document.querySelector('#party .ps[data-i="'+idx+'"]');if(!el)return;el.classList.remove('no');void el.offsetWidth;el.classList.add('no');}
 /* 교대 진입 공격 */
 function tagIn(id){const C=CHARACTERS[id];ringFx(P.x,P.z,0.4,3.6,C.color,0.45);burst(P.x,1.2,P.z,C.color,16,6,0.45,0.6);shake(0.2);
   if(id==='yeonwoo'){skillName('교대 · 묵선 강림');for(const e of enemies){if(e.dead||dist2(P,e)>3.2+e.r)continue;const r=pdmg(10);if(!dealE(e,r.v,r.crit,'tag')||e.dead)continue;if(P.mode==='brush')mark(e,1);else if(e.stacks)bloom(e,e.stacks,1);}}
   else if(id==='yeonha'){skillName('교대 · 피리 소리 진입');for(const e of enemies){if(e.dead||dist2(P,e)>4.5+e.r)continue;const r=pdmg(6);if(dealE(e,r.v,r.crit,'tag')&&!e.dead){mark(e,1);e.slow=Math.max(e.slow||0,3);}}ringFx(P.x,P.z,0.4,4.5,0xe0405a,0.5,0.1);}
+  else if(GUESTS[id])guestTagIn(id);
   else{skillName('교대 · 매화 낙화');for(const e of enemies){if(e.dead||dist2(P,e)>3.5+e.r)continue;const r=pdmg(8);if(dealE(e,r.v,r.crit,'tag')&&!e.dead&&e.stacks)bloom(e,e.stacks,1);}P.hp=Math.min(P.maxHp,P.hp+6);burst(P.x,1.5,P.z,0xf8f4f0,12,4,0.3,0.7);}}
 /* 쓰러지면 다음 동료로 자동 교대 — 모두 쓰러지면 패배 */
 function koSwap(){PARTY[P.char].hp=0;const next=PARTY_ORDER.find(id=>id!==P.char&&PARTY[id].hp>0);if(!next)return false;
@@ -60,11 +62,11 @@ function updateFields(dt){for(let i=fields.length-1;i>=0;i--){const f=fields[i];
   if(!P.dead&&Math.hypot(P.x-f.x,P.z-f.z)<f.r)P.hp=Math.min(P.maxHp,P.hp+CONFIG.party.fieldHeal*dt);
   for(const p of puddles)if(Math.hypot(p.x-f.x,p.z-f.z)<f.r+0.5)p.t=Math.min(p.t,0.6);
   if(f.t<=0)removeField(i);}}
-function clearParty(){while(fields.length)removeField(fields.length-1);for(const id in cameos)delete cameos[id];for(const k of PARTY_ORDER){MESH[k].visible=k==='yeonwoo';MESH[k].rotation.set(0,0,0);}PM=pMesh;}
+function clearParty(){while(fields.length)removeField(fields.length-1);for(const id in cameos)delete cameos[id];for(const k in MESH){MESH[k].visible=k==='yeonwoo';MESH[k].rotation.set(0,0,0);}PM=pMesh;}
 
 /* ---------- 연하 · 매향 스킬 (Q · E) ---------- */
 function partySkill(k){const id=skillId(k);if(P.cds[id]>0||P.yr<skillCost(id))return false;P.yr-=skillCost(id);if(P.swayCtr>0){P.swayCtr=0;P.swayBoost=0.9;}
-  ({h1:hJeogan,h2:hCheongan,m1:mHyeolmaek,m2:mChakgeun})[id]();P.cds[id]=CD[id];P.lastIdx=-1;return true;}
+  if(GUESTS[P.char])guestSkill(k);else ({h1:hJeogan,h2:hCheongan,m1:mHyeolmaek,m2:mChakgeun})[id]();P.cds[id]=CD[id];P.lastIdx=-1;return true;}
 /* 연하 Q 『적안 · 경고의 음』 — 주변 적 기절 */
 function hJeogan(){skillName('적안 · 경고의 음');P.act={name:'cast',t:0,dur:0.45,cancel:false,events:[{at:0.2,fn(){
   ringFx(P.x,P.z,0.5,6.5,0xe0405a,0.5);ringFx(P.x,P.z,0.5,6,0x141414,0.6,0.1);burst(P.x,1.6,P.z,0xe0405a,20,6,0.4);hitstop=0.15;
@@ -88,7 +90,7 @@ function mChakgeun(){faceTarget(8);const a=P.ang,half=45*DEG;skillName('생기 �
   spawnField(cx,cz,2.2,8);shake(0.2);}}]};}
 
 /* ---------- 연하 · 매향 궁극기 (R) — v0.9: 공동 오의(Z · X · V)와 구분되는 개인 궁극기 ---------- */
-function partyUlt(){P.invuln=1.6;if(P.char==='yeonha'){
+function partyUlt(){if(GUESTS[P.char])return guestUlt();P.invuln=1.6;if(P.char==='yeonha'){
   /* 연하 『쌍안 · 시공 정지』 — 오드아이 개안, 주변 적의 시간을 멈춤 */
   showCut('쌍안 · 시공 정지');
   P.act={name:'ult',t:0,dur:1.2,cancel:false,events:[{at:0.3,fn(){ringFx(P.x,P.z,1,11,0xe0405a,0.8,0.1,0.9);ringFx(P.x,P.z,1,10,0x4a8fe0,0.9,0.15,0.9);}},
@@ -106,11 +108,12 @@ function partyUlt(){P.invuln=1.6;if(P.char==='yeonha'){
   return true;}
 
 /* ---------- 파티 HUD ---------- */
-(function buildPartyHud(){const box=$('party');box.innerHTML=PARTY_ORDER.map((id,i)=>{const C=CHARACTERS[id];
-  return `<div class="ps" data-i="${i}" style="--c:#${C.color.toString(16).padStart(6,'0')}"><b>${i+1}</b><span class="pn">${C.name}<small>${C.role}</small></span><div class="pb"><div></div></div>${id==='yeonwoo'?'':'<div class="sb"><div></div></div>'}<i class="pu"></i>${id==='yeonha'?'<em class="jk">Z</em>':id==='maehyang'?'<em class="jk">X</em>':''}</div>`;}).join('');
-  box.querySelectorAll('.ps').forEach(el=>el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();trySwap(+el.dataset.i);}));})();
+function buildPartyHud(){const box=$('party');box.innerHTML=PARTY_ORDER.map((id,i)=>{const C=CHARACTERS[id];
+  return `<div class="ps" data-i="${i}" style="--c:#${C.color.toString(16).padStart(6,'0')}"><b>${i+1}</b>${GUESTS[id]?'<em class="gtag">동료</em>':''}<span class="pn">${C.name}<small>${C.role}</small></span><div class="pb"><div></div></div>${id==='yeonha'||id==='maehyang'?'<div class="sb"><div></div></div>':''}<i class="pu"></i>${id==='yeonha'?'<em class="jk">Z</em>':id==='maehyang'?'<em class="jk">X</em>':''}</div>`;}).join('');
+  box.querySelectorAll('.ps').forEach(el=>el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();trySwap(+el.dataset.i);}));}
+buildPartyHud();
 function updatePartyHud(){if(!PARTY)return;const els=$('party').children;PARTY_ORDER.forEach((id,i)=>{const el=els[i],m=id===P.char?{hp:P.hp,maxHp:P.maxHp,ult:P.ult}:PARTY[id];
   setC2x(el,'on',id===P.char);setC2x(el,'ko',m.hp<=0);setC2x(el,'ult',m.ult>=100);setC2x(el,'cd',id!==P.char&&P.cds.swap>0);
   const w=(Math.max(0,m.hp)/m.maxHp*100).toFixed(0)+'%';const bar=el.querySelector('.pb>div');if(bar._w!==w){bar._w=w;bar.style.width=w;}
-  if(id!=='yeonwoo'){const sv=PARTY.sup[id],sw=sv.toFixed(0)+'%',sb=el.querySelector('.sb>div');if(sb._w!==sw){sb._w=sw;sb.style.width=sw;}setC2x(el,'sup',sv>=100);}});}
+  if(PARTY.sup[id]!==undefined){const sv=PARTY.sup[id],sw=sv.toFixed(0)+'%',sb=el.querySelector('.sb>div');if(sb._w!==sw){sb._w=sw;sb.style.width=sw;}setC2x(el,'sup',sv>=100);}});}
 function setC2x(el,c,on){const k='_'+c;if(el[k]===on)return;el[k]=on;el.classList.toggle(c,on);}
