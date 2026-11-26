@@ -1,9 +1,9 @@
-/* MFT 블루잉크 : 천년청묵 · js/player.js · v1.3
+/* MFT 블루잉크 : 천년청묵 · js/player.js · v1.4
    연우의 행동 · 스킬 · 전환 · 점프 · 궁극기 */
 'use strict';
 /* ================= 플레이어 수치 ================= */
 function stageOf(){return P.hwag?4:Math.min(3,Math.floor(P.baek/25));}
-function skillId(k){return GUESTS[P.char]?P.char+'_'+k:P.char==='yeonha'?'h'+k:P.char==='maehyang'?'m'+k:(P.mode==='brush'?'b':'s')+k;}
+function skillId(k){return GUESTS[P.char]?P.char+'_'+k:P.char==='yeonha'?(P.mode==='yeonhaR'?'hr':'h')+k:P.char==='maehyang'?(P.mode==='maehyangE'?'me':'m')+k:(P.mode==='brush'?'b':'s')+k;}
 function atkSpd(){return(P.stage>=3?1.25:1)*(P.critBuff>0?1.15:1)*(P.nokgi>0&&P.char==='yeonwoo'?CONFIG.nokgi.speedMul:1);}
 function pdmg(base,critAdd=0){let m=1;if(P.stage>=4)m*=1.3;if(P.nokgi>0&&P.char==='yeonwoo')m*=CONFIG.nokgi.damageMul;const cc=0.08+critAdd+(P.stage>=2?0.2:0)+(P.critBuff>0?0.35:0);let crit=Math.random()<cc||P.maeBuff>0;if(PARTY.critNext&&P.char==='yeonwoo'&&P.mode==='sword'){crit=true;PARTY.critNext=false;popNum(P.x,2.6,P.z,'적청인과 — 확정 치명타','info');}return{v:base*m*(crit?1.7:1)*rand(0.92,1.08),crit};}
 function addShield(v){P.shield=Math.min(P.maxShield,P.shield+v);}
@@ -72,9 +72,12 @@ function startAttack(def,idx){const tgt=faceTarget(9);const sp=atkSpd();const du
     update(dt,a){if(a.t<a.hitAt&&def.lunge){if(!(a.tgt&&!a.tgt.dead&&dist2(P,a.tgt)<a.tgt.r+1.4)){const v=def.lunge/a.hitAt*dt;P.x+=Math.sin(P.ang)*v;P.z+=Math.cos(P.ang)*v;}}},
     events:(def.hits||[def.hit]).map(h=>({at:h/sp,fn:()=>performHit(def)})),end(){P.comboT=0.45;}};
   P.lastIdx=idx;}
-const HIT_COL={brush:[0x1c1c1c,0x3fae8c],sword:[0xd9fff0,0x8ff0cc],yeonha:[0xb070e0,0xe0405a],maehyang:[0x6fe0b8,0xf4c4d2]};
+const HIT_COL={brush:[0x1c1c1c,0x3fae8c],sword:[0xd9fff0,0x8ff0cc],yeonha:[0x9fd8c8,0x4a8fe0],yeonhaR:[0xe0303a,0xffd0d0],maehyang:[0x6fe0b8,0xf4c4d2],maehyangE:[0x5a8a3a,0x6fe0b8]};
+/* v1.4 — 두 가지 형태를 가진 캐릭터 (Tab 전환) */
+const ALT_MODE={yeonha:['yeonha','yeonhaR'],maehyang:['maehyang','maehyangE']};
+function canSwitchChar(){return P.char==='yeonwoo'||!!ALT_MODE[P.char];}
 function applyDef(e,def){if(e.dead)return;
-  if(def.mark)mark(e,def.mark);if(def.slow)e.slow=Math.max(e.slow||0,def.slow);
+  if(def.mark)mark(e,def.mark);if(def.slow)e.slow=Math.max(e.slow||0,def.slow);if(def.vuln)e.vuln=Math.max(e.vuln||0,def.vuln);
   if(e.type!=='boss'){
     if(def.root)e.root=Math.max(e.root,def.root);
     if(def.pull)e.pull={x:P.x+Math.sin(P.ang)*2.2,z:P.z+Math.cos(P.ang)*2.2,t:0.25};
@@ -96,19 +99,21 @@ function performHit(def){
   else{arcTrail(P.x,P.z,P.ang,range,half,col,def.vert?0.5:1.0,brush?0.9:0.5);if(brush)arcTrail(P.x,P.z,P.ang,range*0.85,half,col2,0.95,0.25);}
   if(def.half>=180){ringFx(P.x,P.z,1,range,0x1c1c1c,0.4);burst(P.x,0.6,P.z,0x3fae8c,16,7,0.4);burst(P.x,0.8,P.z,0xf4c4d2,8,5,0.3);}
   const hits=targetsInArc(P.x,P.z,P.ang,range,half);
-  for(const e of hits){const r=pdmg(def.dmg,def.critAdd||0);if(!dealE(e,r.v,r.crit,'melee',def.gb?GB:null))continue;if(e.dead)continue;
+  for(const e of hits){const r=pdmg(def.dmg,def.critAdd||0);const ex=def.stgMul?Object.assign({},def.gb?GB:{},{stg:r.v*CONFIG.combat.staggerPerDmg*def.stgMul}):(def.gb?GB:null);if(!dealE(e,r.v,r.crit,'melee',ex))continue;if(e.dead)continue;
     burst(e.x,(e.y||0)+1,e.z,brush?0x141414:col,4,4,0.3,0.35);applyDef(e,def);}
   if(def.field)spawnField(P.x,P.z,2.4,10);
   if(runes.length)for(const rn of runes)if(!rn.linked&&inArcPt(rn.x,rn.z,rn.r,P.x,P.z,P.ang,range,half))runeHint(rn);
   if(hits.length){if(P.char==='yeonwoo')P.sw=Math.min(100,P.sw+(brush?5:4)*hits.length);hitstop=Math.max(hitstop,def.strong?0.07:0.035);shake(def.strong?0.25:0.1);if(def.shield)addShield(def.shield);}}
 function runeHint(rn){if(state.time-(flags.runeHint||0)<3)return;flags.runeHint=state.time;popNum(rn.x,2.6,rn.z,'룬은 붓 [묵향결쇄]의 먹선으로만 오염된다','info');}
 
-const PLUNGE_NAME={brush:'비취묵파',sword:'백아강하참',yeonha:'월하 공명진',maehyang:'매화 낙지침'};
+const PLUNGE_NAME={brush:'비취묵파',sword:'백아강하참',yeonha:'낙화 금선진',yeonhaR:'붉은 균열강하',maehyang:'천화낙맥',maehyangE:'천근낙화'};
 function startPlunge(){faceTarget(6);P.vy=-24;P.lastIdx=-1;skillName(PLUNGE_NAME[P.mode]);P.act={name:'plunge',t:0,dur:3,cancel:false,kind:P.mode};P.iframe=Math.max(P.iframe,0.15);}
 function land(){ringFx(P.x,P.z,0.3,1.4,0x8a857c,0.3);const a=P.act;if(a&&a.name==='plunge'){P.act={name:'cast',t:0,dur:0.28,cancel:false};plungeHit(a.kind);}}
 function plungeHit(kind){
   if(kind==='yeonha'){for(const e of enemies){if(e.dead||dist2(P,e)>4.5+e.r)continue;const r=pdmg(8);if(dealE(e,r.v,r.crit,'melee',GB)&&!e.dead){mark(e,1);e.slow=Math.max(e.slow||0,3);}}
-    ringFx(P.x,P.z,0.5,4.5,0xe0405a,0.45);ringFx(P.x,P.z,0.5,4.0,0x4a8fe0,0.5,0.1);burst(P.x,0.4,P.z,0xb070e0,18,7,0.4);shake(0.25);hitstop=0.05;return;}
+    addShield(12);for(let i=0;i<8;i++){const a=i/8*TAU;burst(P.x+Math.cos(a)*2.6,0.3,P.z+Math.sin(a)*2.6,0x9fd8c8,3,3,0.3);}ringFx(P.x,P.z,0.5,4.5,0x9fd8c8,0.45);ringFx(P.x,P.z,0.5,4.0,0x4a8fe0,0.5,0.1);burst(P.x,0.4,P.z,0x9fd8c8,18,7,0.4);shake(0.25);hitstop=0.05;return;}
+  if(kind==='maehyangE'){for(const e of enemies){if(e.dead||dist2(P,e)>5+e.r)continue;const r=pdmg(11);if(dealE(e,r.v,r.crit,'melee',GB)&&!e.dead){if(e.type!=='boss')e.root=Math.max(e.root,1.5);e.stun=Math.max(e.stun,e.type==='boss'?0:0.6);}}
+    spawnField(P.x,P.z,3,10);ringFx(P.x,P.z,0.5,5,0x5a8a3a,0.5);burst(P.x,0.4,P.z,0x6fe0b8,22,7,0.45);shake(0.35);hitstop=0.06;return;}
   if(kind==='maehyang'){for(const e of enemies){if(e.dead||dist2(P,e)>3.8+e.r)continue;const r=pdmg(9);if(dealE(e,r.v,r.crit,'melee',GB)&&!e.dead&&e.stacks)bloom(e,e.stacks,1);}
     spawnField(P.x,P.z,2.6,10);ringFx(P.x,P.z,0.5,3.8,0x6fe0b8,0.45);burst(P.x,0.4,P.z,0xf8f4f0,18,6,0.4);shake(0.25);hitstop=0.05;return;}
   const brush=kind==='brush';
@@ -149,7 +154,7 @@ function makmuk(){P.iframe=0.5;shootBigeom();skillName('막묵 결계');
     P.shield=P.maxShield;P.rangeBuff=8;ringFx(P.x,P.z,1,7,0x3fae8c,0.7,0.08,0.9);ringFx(P.x,P.z,1,6.5,0x141414,0.6);for(let i=0;i<6;i++)purify(P.x+rand(-4,4),P.z+rand(-4,4),1.6);hitstop=0.1;shake(0.3);}}]};}
 /* 붓 ↔ 검 전환 (v0.9): 전환 자체는 공격 판정이 없는 짧은 동작. 전환 직후 첫 공격이 '연계기'가 됩니다.
    붓→검 연계: 추사 정화(연계 게이지 FULL: 진명 정화) / 검→붓 연계: 화묵이탈(FULL: 막묵 결계) */
-function doSwitch(){if(P.cds.sw>0||P.char!=='yeonwoo')return false;if(state.lockSwT>0){popNum(P.x,2.6,P.z,'전환 봉인','immune');return false;}state.lastSwT=state.time;const from=P.mode;P.mode=from==='brush'?'sword':'brush';
+function doSwitch(){if(P.cds.sw>0||!canSwitchChar())return false;if(ALT_MODE[P.char])return doAltSwitch();if(state.lockSwT>0){popNum(P.x,2.6,P.z,'전환 봉인','immune');return false;}state.lastSwT=state.time;const from=P.mode;P.mode=from==='brush'?'sword':'brush';
   P.link={from,t:1.3,full:P.sw>=100};P.cds.sw=0.35;brushW.visible=P.mode==='brush';swordW.visible=P.mode==='sword';P.lastIdx=-1;P.comboT=0;stats.switches++;
   P.act={name:'switch',t:0,dur:0.18,cancel:false};ringFx(P.x,P.z,0.3,1.3,P.mode==='brush'?0x141414:0xe8fff4,0.25,0.9);
   popNum(P.x,2.5,P.z,(P.mode==='sword'?'검':'붓')+' — 연계 준비'+(P.link.full?' (강화)':''),'info');
@@ -196,7 +201,7 @@ function doUlt(){if(P.char==='yeonwoo'&&P.hwag&&P.nokgi<=0)return doNokgi();if(P
 function addZone(x,z,r,t){const m=new T.Mesh(flatGeo(new T.CircleGeometry(r,48)),MB(0x6fe0b8,0.15));m.position.set(x,0.07,z);scene.add(m);zones.push({x,z,r,t,max:t,m});}
 
 /* ================= 입력 큐 ================= */
-function ready(q){if(q==='dodge')return P.dodgeCd<=0&&P.y<=0;if(q==='dash')return P.cds.dash<=0&&P.y<=0;if(q==='jump')return P.y<=0&&P.vy<=0;if(q==='sw')return P.cds.sw<=0&&P.char==='yeonwoo';if(q==='s1'||q==='s2'){const id=skillId(q[1]);return P.cds[id]<=0&&P.yr>=skillCost(id);}if(q==='ult')return P.ult>=100||(P.char==='yeonwoo'&&P.hwag&&P.nokgi<=0);return true;}
+function ready(q){if(q==='dodge')return P.dodgeCd<=0&&P.y<=0;if(q==='dash')return P.cds.dash<=0&&P.y<=0;if(q==='jump')return P.y<=0&&P.vy<=0;if(q==='sw')return P.cds.sw<=0&&canSwitchChar();if(q==='s1'||q==='s2'){const id=skillId(q[1]);return P.cds[id]<=0&&P.yr>=skillCost(id);}if(q==='ult')return P.ult>=100||(P.char==='yeonwoo'&&P.hwag&&P.nokgi<=0);return true;}
 function canDo(q){const a=P.act;if(P.stagger>0||P.dead)return false;if(P.guarding&&q!=='dodge'&&q!=='jump')return false;if(!a)return true;if(a.name!=='atk')return false;if(q==='sw')return a.t>=a.hitAt;if(q==='dodge'||q==='jump'||q==='dash')return a.t>=a.hitAt*0.5;return a.t>=a.dur*0.62;}
 function tryQueue(){const q=P.queue;if(!q||!ready(q)||!canDo(q))return;const cont=!!(P.act&&P.act.name==='atk');if(cont)P.act=null;P.queue=null;
   const air=P.y>0.05;

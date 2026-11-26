@@ -1,4 +1,4 @@
-/* MFT 블루잉크 : 천년청묵 · js/assets/avatars.js · v1.1
+/* MFT 블루잉크 : 천년청묵 · js/assets/avatars.js · v1.4
    아바타(캐릭터 모델) — 연우 · 연하 · 매향 · 청류 · 백진 · 천제혁 · 탁기 궤웅 · 묵식귀 · 기사 환영 · 아크 룬
    캐릭터 모습을 바꾸려면 AVATARS 목록의 만드는 함수를 고칩니다. 색·크기는 data/characters.js
    (나중에 .glb 모델로 바꿀 때는 같은 이름의 함수가 3D 오브젝트를 돌려주면 됩니다.
@@ -26,14 +26,15 @@ function makeHuman(c){
 /* ---------- 캐릭터별 아바타 ---------- */
 function makeYeonwoo(){return makeHuman(CHARACTERS.yeonwoo);}
 function makeYeonha(){const C=CHARACTERS.yeonha;const g=makeHuman(C);const u=g.userData;
-  u.hand.add(WEAPONS.yeonhaFlute());
+  u.wA=WEAPONS.yeonhaUmbrella();u.hand.add(u.wA);u.wB=WEAPONS.yeonhaBlade();u.wB.visible=false;u.hand.add(u.wB);   // 청안 철갑산 ↔ 적안 한손검
   const fl=new T.Group();const body=new T.Mesh(new T.CylinderGeometry(0.035,0.035,0.8,8),lam(C.flute,0x1d4a40));body.position.y=-0.35;fl.add(body);
   for(let i=0;i<4;i++){const h=new T.Mesh(new T.SphereGeometry(0.018,4,4),new T.MeshBasicMaterial({color:0x141414}));h.position.set(0,-0.15-i*0.13,0.03);fl.add(h);}
   const tas=new T.Mesh(new T.ConeGeometry(0.05,0.2,6),lam(0xb23a5a,0x3a0a14));tas.position.y=-0.85;tas.rotation.x=PI;fl.add(tas);
   for(const s of[-1,1]){const rib=new T.Mesh(new T.BoxGeometry(0.05,0.35,0.02),lam(s<0?0xe0303a:0x3a7ae0));rib.position.set(0.18*s,1.85,-0.22);rib.rotation.z=0.3*s;g.add(rib);}
   return g;}
 function makeMaehyang(){const C=CHARACTERS.maehyang;const g=makeHuman(C);const u=g.userData;
-  u.hand.add(WEAPONS.maehyangNeedles());
+  u.wA=WEAPONS.maehyangNeedles();u.hand.add(u.wA);u.wB=WEAPONS.maehyangSprout();u.wB.visible=false;u.hand.add(u.wB);   // 은침 ↔ 대지공명
+  const ea=new T.Mesh(flatGeo(new T.RingGeometry(0.55,0.7,24)),MB(0x6fe0b8,0.5));ea.position.y=0.04;ea.visible=false;g.add(ea);u.wB2=ea;
   const case_=new T.Group();const tube=new T.Mesh(new T.CylinderGeometry(0.06,0.06,0.32,8),lam(0x3a2c20));tube.position.y=-0.15;case_.add(tube);
   for(let i=0;i<3;i++){const n=new T.Mesh(new T.CylinderGeometry(0.008,0.008,0.4,4),new T.MeshBasicMaterial({color:0xf2f2e8}));n.position.set(-0.03+i*0.03,-0.45,0.02);case_.add(n);}
   const fm=new T.MeshBasicMaterial({color:C.flower});for(let i=0;i<5;i++){const f=new T.Mesh(new T.SphereGeometry(0.045,6,5),fm);const a=i/5*TAU;f.position.set(0.16+Math.cos(a)*0.06,2.13+Math.sin(a)*0.06,-0.08);g.add(f);}

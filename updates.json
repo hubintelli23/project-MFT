@@ -1,8 +1,41 @@
 {
   "project": "MFT 블루잉크 : 천년청묵 — 전투 체험판",
-  "currentVersion": "v1.3",
+  "currentVersion": "v1.4",
   "rule": "새 버전을 만들 때마다 updates 맨 앞에 항목을 추가합니다. files.added = 새로 생긴 파일, files.changed = 내용이 바뀌어 버전이 올라간 파일, files.removed = 삭제된 파일",
   "updates": [
+    {
+      "version": "v1.4",
+      "date": "2026-11-26",
+      "title": "연하 · 매향 두 가지 형태 · 연하 무기 변경",
+      "changes": [
+        "연하: 청안 · 철갑산 ↔ 적안 · 한손검 (Tab 전환) — 무기를 피리에서 철갑산(금속 판 우산) · 한손검으로 변경",
+        "매향: 생기조율 · 은침 ↔ 대지공명 · 생명의 순환 (Tab 전환) — 대지공명은 뿌리 · 덩굴 근접 공격과 구속 · 영역",
+        "형태별 1~4타 · 강공격 · 점프 공격 · 점프 강공격 · Q/E · 궁극기 이름을 설정 문서 「능력 명칭표」대로 변경",
+        "연하 Q/E: 청철비산 · 철갑수호 / 적염섬격 · 적월파쇄, R: 월하청우 - 만화철갑진 / 혈염 - 영로멸진",
+        "매향 Q/E: 회생침법 · 청맥정화 / 생명의 발아 · 생명순환진, R: 만화생명 / 대지개화",
+        "전환 패시브: 청염화류 · 적염전이 · 지맥의 씨앗 · 생기환원",
+        "형태는 교대해도 유지 · 전환 버튼 글자가 형태에 맞게 바뀜"
+      ],
+      "files": {
+        "added": [],
+        "changed": [
+          "index.html",
+          "README.md",
+          "updates.json",
+          "data/skills.js",
+          "data/characters.js",
+          "js/version.js",
+          "js/assets/weapons.js",
+          "js/assets/avatars.js",
+          "js/player.js",
+          "js/combat.js",
+          "js/party.js",
+          "js/ui.js",
+          "js/main.js"
+        ],
+        "removed": []
+      }
+    },
     {
       "version": "v1.3",
       "date": "2026-11-26",

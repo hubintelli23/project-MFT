@@ -1,4 +1,4 @@
-/* MFT 블루잉크 : 천년청묵 · data/characters.js · v1.1
+/* MFT 블루잉크 : 천년청묵 · data/characters.js · v1.4
    캐릭터 색상 · 크기. 색은 16진수(0xRRGGBB)로 적습니다.
    robe=옷  acc=허리띠  accE=허리띠 발광  hair=머리카락  eye=눈 */
 'use strict';
@@ -8,14 +8,14 @@ const CHARACTERS={
     robe:0x253530, acc:0x3fae8c, accE:0x0f3a2c, hair:0x121212, eye:0x1f6b55,
     swordLength:1.25, swordColor:0xe2f6ec, swordGlow:0x2a6650,
   },
-  yeonha:{    // 연하 — 버퍼 & 제어자 (피리 · 오드아이)
-    name:'연하', hp:80, speedMul:1.06, color:0xb070e0, role:'피리',
+  yeonha:{    // 연하 — 청안: 철갑산(제어 · 보호) / 적안: 한손검(방어 파쇄 · 스태거) · 오드아이
+    name:'연하', hp:85, speedMul:1.06, color:0xb070e0, role:'철갑산 · 한손검',
     robe:0xe6e1ef, acc:0xb23a5a, accE:0x3a0a14, hair:0x2a2440,
     eyeL:0xe0303a, eyeR:0x3a7ae0,   // 오드아이: 적안 · 청안
     flute:0x9fd8c8,
   },
-  maehyang:{  // 매향 — 힐러 & 필드 정화자 (침술 · 진법)
-    name:'매향', hp:90, speedMul:1.0, color:0x6fe0b8, role:'침술',
+  maehyang:{  // 매향 — 생기조율: 은침(회복 · 정화) / 대지공명: 생명의 순환(뿌리 · 구속 · 영역)
+    name:'매향', hp:90, speedMul:1.0, color:0x6fe0b8, role:'은침 · 대지',
     robe:0x6b5a45, acc:0x3fae8c, accE:0x0f3a2c, hair:0x16120f, eye:0x2a2016,
     flower:0xf8f4f0,                // 머리의 백매화
   },

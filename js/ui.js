@@ -1,4 +1,4 @@
-/* MFT 블루잉크 : 천년청묵 · js/ui.js · v1.1
+/* MFT 블루잉크 : 천년청묵 · js/ui.js · v1.4
    (v0.5: 지도 · 설정 · 새 조작 체계 추가)
    HUD · 대화창 · 입력(키보드·마우스·터치) */
 'use strict';
@@ -19,9 +19,9 @@ function setS(id,prop,val){const key=id+prop;if(uiCache[key]===val)return;uiCach
 function setT(id,val){if(uiCache[id+'t']===val)return;uiCache[id+'t']=val;$(id).textContent=val;}
 function setH(id,val){if(uiCache[id+'h']===val)return;uiCache[id+'h']=val;$(id).innerHTML=val;}
 function setC(id,cls,on){const key=id+'c'+cls;if(uiCache[key]===on)return;uiCache[key]=on;$(id).classList.toggle(cls,on);}
-const SKL={brush:['만묵소진','묵향결쇄'],sword:['점묵개화','유묵섬참'],yeonha:['적안<br>경고의 음','청안<br>균열 노출'],maehyang:['매화<br>혈맥진','생기<br>착근']};
-const ULTL={yeonwoo:'천지<br>수묵',yeonha:'시공<br>정지',maehyang:'매령<br>회생진'};
-const BADGE={brush:'붓 모드',sword:'검 모드',yeonha:'피리',maehyang:'침술'};
+const SKL={brush:['만묵소진','묵향결쇄'],sword:['점묵개화','유묵섬참'],yeonha:['청철<br>비산','철갑<br>수호'],yeonhaR:['적염<br>섬격','적월<br>파쇄'],maehyang:['회생<br>침법','청맥<br>정화'],maehyangE:['생명의<br>발아','생명<br>순환진']};
+const ULTL={yeonwoo:'천지<br>수묵',yeonha:'만화<br>철갑진',yeonhaR:'영로<br>멸진',maehyang:'만화<br>생명',maehyangE:'대지<br>개화'};
+const BADGE={brush:'붓 모드',sword:'검 모드',yeonha:'청안 · 철갑산',yeonhaR:'적안 · 한손검',maehyang:'생기조율 · 은침',maehyangE:'대지공명'};
 function updateUI(dt){updateInteractUI();updatePartyHud();
   setS('hpFill','width',(P.hp/P.maxHp*100).toFixed(1)+'%');setS('shFill','width',(P.shield/P.maxShield*100).toFixed(1)+'%');setT('shTxt',Math.floor(P.shield)+'/'+P.maxShield);setT('hpTxt',Math.ceil(P.hp)+'/'+P.maxHp);
   setS('clFill','width',P.clarity.toFixed(1)+'%');setC('clFill','hwag',!!P.hwag);setT('clTxt',Math.floor(P.clarity)+(P.hwag?' 영로화경':''));setS('yrFill','width',(P.yr/CONFIG.resource.yrMax*100).toFixed(1)+'%');setT('yrTxt',Math.floor(P.yr));
@@ -30,8 +30,8 @@ function updateUI(dt){updateInteractUI();updatePartyHud();
   setT('bkStage',nk?'5 녹기현경 · 녹기 '+Math.ceil(P.nokgi)+'초':bst>=4?(P.hwagForced?'4 영로화경 · 폭주':'4 영로화경'):STAGE_NAME[bst]);
   setS('swFill','width',P.sw.toFixed(1)+'%');setC('swFill','full',P.sw>=100);
   const brush=P.mode==='brush',yw=P.char==='yeonwoo';setT('pName',CHARACTERS[P.char].name);setT('modeBadge',BADGE[P.mode]);setC('modeBadge','sword',P.mode==='sword');
-  setH('lS1',SKL[P.mode][0]);setH('lS2',SKL[P.mode][1]);const nkReady=yw&&P.hwag&&P.nokgi<=0;setH('lUlt',nkReady?'녹기<br>현경':ULTL[P.char]);setC('swRow','off',!yw);
-  setH('lSw',!yw?'전환<br>—':brush?'전환<br>→검':'전환<br>→붓');setC('bSw','ready',yw&&P.sw>=100);setC('bSw','dis',!yw);
+  setH('lS1',SKL[P.mode][0]);setH('lS2',SKL[P.mode][1]);const nkReady=yw&&P.hwag&&P.nokgi<=0;setH('lUlt',nkReady?'녹기<br>현경':(ULTL[P.mode]||ULTL[P.char]));setC('swRow','off',!yw);
+  const alt=ALT_MODE[P.char];setH('lSw',alt?(P.mode===alt[0]?(P.char==='yeonha'?'전환<br>→한손검':'전환<br>→대지'):(P.char==='yeonha'?'전환<br>→철갑산':'전환<br>→은침')):!yw?'전환<br>—':brush?'전환<br>→검':'전환<br>→붓');setC('bSw','ready',yw&&P.sw>=100);setC('bSw','dis',!yw&&!alt);
   const cdSet=(id,v,max)=>setS(id,'height',(max>0?clamp(v/max,0,1)*100:0).toFixed(0)+'%');
   const q=document.querySelector.bind(document);
   cdSet2('bDash',P.cds.dash,CONFIG.player.dashCd);cdSet2('bS1',P.cds[skillId(1)],CD[skillId(1)]);cdSet2('bS2',P.cds[skillId(2)],CD[skillId(2)]);cdSet2('bDodge',Math.max(0,P.dodgeCd),1.1);

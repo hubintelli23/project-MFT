@@ -1,4 +1,4 @@
-/* MFT 블루잉크 : 천년청묵 · js/combat.js · v1.1
+/* MFT 블루잉크 : 천년청묵 · js/combat.js · v1.4
    전투 판정 — 가드 · 패링(슈아 반격) · 스웨이 · 강체 · 무적 · 방어막 · 스태거(무력화) · 가드파쇄
    전투 자원 — 청명도 · 영로 · 영로화경 / 동료 지원 게이지 · 공동 오의(쌍안연화 · 녹기쌍룡 · 대지개화 · 삼라만화)
    수치는 data/config.js의 combat · resource · support · baekhwa */
@@ -48,7 +48,7 @@ function updateGuard(dt){P.parryT-=dt;P.parryCd-=dt;P.guardBroken-=dt;P.parrySea
   else if(P.guarding)P.guarding=false;}
 function srcFront(src){if(!src||src.x===undefined)return true;const a=Math.atan2(src.x-P.x,src.z-P.z);return Math.abs(angDiff(a,P.ang))<=100*DEG;}
 function guardBreak(type){P.guarding=false;P.guardBroken=CONFIG.combat.guardBreakStun+0.4;popNum(P.x,2.7,P.z,type==='grab'?'잡기 — 가드 불가':'가드파쇄!','hurt');burst(P.x,1.3,P.z,0x8a1f9a,14,6,0.4);}
-const COUNTER_NAME={brush:'묵막 패링 — 슈아 반격',sword:'역린의 검무 : 녹각공명',yeonha:'공명 패링 — 슈아 반격',maehyang:'침술 패링 — 슈아 반격'};
+const COUNTER_NAME={brush:'묵막 패링 — 슈아 반격',sword:'역린의 검무 : 녹각공명',yeonha:'철갑산 패링 — 철선 반격',yeonhaR:'적안 패링 — 혈월 반격',maehyang:'은침 패링 — 회맥 반격',maehyangE:'대지 패링 — 연근 반격'};
 function parrySuccess(src,type){const C=CONFIG.combat;if(src&&src.onParry)src.onParry(src);P.parryT=0;P.parryCd=0;P.iframe=Math.max(P.iframe,0.3);stats.parries++;hitstop=0.14;shake(0.35);
   addClarity(CONFIG.resource.clarityParry);addYr(CONFIG.resource.yrParry);supGain(CONFIG.support.parry);skillName(COUNTER_NAME[P.mode]);
   const dmg=P.mode==='sword'?26:16;
@@ -68,7 +68,7 @@ function swaySuccess(src,type){P.swayT=0;P.swayCtr=CONFIG.combat.swayCounter;sta
   if(!flags.sway){flags.sway=1;banner('스웨이 성공 — '+CONFIG.combat.swayCounter+'초 안에 공격하면 피해 '+CONFIG.combat.swayBonus+'배 · 스태거 2배',3);}}
 
 /* ---------- 피격 판정 ---------- */
-function hurtPlayer(dmg,opt={}){if(state.over||state.win||P.dead)return;
+function hurtPlayer(dmg,opt={}){if(state.over||state.win||P.dead)return;if(P.guardBuffT>0&&opt.type!=='lethal')dmg*=0.75;
   const type=opt.type||'normal',src=opt.src||null,C=CONFIG.combat;
   if(masterOn('god')){popNum(P.x,2.3,P.z,'무적','immune');return;}
   if(P.invuln>0){if(type==='lethal')popNum(P.x,2.6,P.z,'무적 — 즉사 무효','info');return;}

@@ -1,4 +1,4 @@
-/* MFT 블루잉크 : 천년청묵 · js/main.js · v1.3
+/* MFT 블루잉크 : 천년청묵 · js/main.js · v1.4
    진행(스토리 모드 · 보스 선택 · 웨이브 · 보스) · 카메라 · 화면 전환 · 게임 루프 */
 'use strict';
 /* ================= 진행 ================= */
@@ -31,7 +31,7 @@ function update(dt){state.time+=dt;
   updatePlayer(dt);masterUpdate();
   for(const e of enemies)updateEnemy(e,dt);
   for(let i=enemies.length-1;i>=0;i--)if(enemies[i].removed)enemies.splice(i,1);
-  if(state.invertT>0)state.invertT-=dt;if(state.lockTagT>0)state.lockTagT-=dt;if(state.blankT>0)state.blankT-=dt;if(P.seal>0)P.seal-=dt;
+  if(state.invertT>0)state.invertT-=dt;if(state.lockTagT>0)state.lockTagT-=dt;if(state.blankT>0)state.blankT-=dt;if(P.seal>0)P.seal-=dt;if(P.regenT>0){P.regenT-=dt;P.hp=Math.min(P.maxHp,P.hp+P.maxHp*0.025*dt);}if(P.guardBuffT>0)P.guardBuffT-=dt;
   if(P.wither>0&&!state.win){P.wither-=dt;burnPlayer(P.witherDps||3,dt);}
   document.body.classList.toggle('blank',state.blankT>0);
   updateRunes(dt);updateWaves(dt);updateCjRings(dt);updateStrikes(dt);updateProj(dt);updatePuddles(dt);updateClones(dt);updateZones(dt);
