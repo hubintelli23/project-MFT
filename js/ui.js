@@ -1,4 +1,4 @@
-/* MFT 블루잉크 : 천년청묵 · js/ui.js · v1.4
+/* MFT 블루잉크 : 천년청묵 · js/ui.js · v1.5
    (v0.5: 지도 · 설정 · 새 조작 체계 추가)
    HUD · 대화창 · 입력(키보드·마우스·터치) */
 'use strict';
@@ -10,7 +10,7 @@ function updateNums(dt){for(let i=nums.length-1;i>=0;i--){const n=nums[i];n.t+=d
 let bannerT=0,sayT=0;
 function banner(t,dur=2.5,cls=''){const el=$('banner');el.textContent=t;el.className='hud '+cls;el.style.opacity=1;bannerT=dur;}
 function say(n,t,dur=3.5){$('sayN').textContent=n;$('sayN').style.color=DIALOG.nameColors[n]||'#b23a5a';$('sayT').textContent=t;$('say').style.opacity=1;sayT=dur;}
-function skillName(n){const el=$('skill');el.textContent=n;el.classList.remove('on');void el.offsetWidth;el.classList.add('on');}
+function skillName(n){if(typeof state!=='undefined'&&state)state.lastSkill=n;const el=$('skill');el.textContent=n;el.classList.remove('on');void el.offsetWidth;el.classList.add('on');}
 function showCut(t){$('cutT').textContent=t;const el=$('cut');el.classList.remove('on');void el.offsetWidth;el.classList.add('on');}
 function slashFx(){const el=$('slash');el.classList.remove('on');void el.offsetWidth;el.classList.add('on');}
 function vig(){const v=$('vig');v.style.transition='none';v.style.opacity=1;void v.offsetWidth;v.style.transition='opacity .45s';v.style.opacity=0;}
@@ -37,7 +37,10 @@ function updateUI(dt){updateInteractUI();updatePartyHud();
   cdSet2('bDash',P.cds.dash,CONFIG.player.dashCd);cdSet2('bS1',P.cds[skillId(1)],CD[skillId(1)]);cdSet2('bS2',P.cds[skillId(2)],CD[skillId(2)]);cdSet2('bDodge',Math.max(0,P.dodgeCd),1.1);
   const f=Math.floor(P.ult)+'%';if(uiCache.ult!==f){uiCache.ult=f;$('bUlt').style.setProperty('--f',f);}setC('bUlt','ready',P.ult>=100||nkReady);setC('bUlt','nokgi',nkReady);
   for(const [id,k] of [['bJ1','yeonha'],['bJ2','mae'],['bJ3','all']]){const ok=canJoint(k);if(uiCache[id+'j']!==ok){uiCache[id+'j']=ok;$(id).hidden=!ok;}}
-  if(PARTY){setH('lJ1',P.mode==='sword'?'녹기<br>쌍룡':'쌍안<br>연화');}
+  if(PARTY){setH('lJ1',(P.char==='yeonwoo'?P.mode:PARTY.yeonwoo.mode)==='sword'?'녹기<br>쌍룡':'쌍안<br>연화');}
+  {const og=Math.floor(P.ougi||0);if(uiCache.og!==og){uiCache.og=og;$('ouFill').style.width=(og/2)+'%';$('ouTxt').textContent=og+'/200';$('bO1').style.setProperty('--f',Math.min(100,og)+'%');$('bO2').style.setProperty('--f',(og/2)+'%');}
+   setC('bO1','ready',ougiReady(1));setC('bO2','ready',ougiReady(2));const O1=ougiOf(),O2=ultOugiOf();const k1=P.char+P.mode;if(uiCache.ouk!==k1){uiCache.ouk=k1;
+   setH('lO1',O1?'오의<br><small>'+O1.name.split(' : ')[0]+'</small>':'오의');setH('lO2',O2?'궁극<br><small>'+O2.name.split(' : ')[0]+'</small>':'궁극<br>—');setC('bO2','dis',!O2);}}
   if(boss){setS('bstgFill','width',(boss.groggy>0?100:Math.max(0,boss.stg)/boss.stgMax*100).toFixed(1)+'%');setC('bstgFill','groggy',boss.groggy>0);setS('bhpFill','width',(Math.max(0,boss.hp)/boss.maxHp*100).toFixed(1)+'%');setS('bshFill','width',(boss.shield/boss.maxHp*100).toFixed(1)+'%');
     const pips=$('bpips').children;for(let i=0;i<5;i++)setC2(pips[i],i<boss.stacks);
     let s='';if(boss.dead)s='정화됨';else if(boss.groggy>0)s='무력화 · 받는 피해 '+CONFIG.combat.groggyDamageMul+'배';else if(boss.stun>0)s=boss.broken>0?'기절 · 받는 피해 150%':'기절';else if(boss.barrier)s=(boss.barrierName||'아크 방어막')+' — 무적 · 룬 '+enemies.filter(e=>isRune(e)&&!e.dead).length+'개';else if(BOSS_STATE[boss.id]&&BOSS_STATE[boss.id](boss))s=BOSS_STATE[boss.id](boss);else if(boss.armorT>0)s='강체 — 가드파쇄로 끊기';else if(boss.stance>0)s='유수 반격 자세';else if(boss.runeActive)s='청룡의 정화 룬 · 피해 80% 감소 · 먹선 '+runes.filter(r=>r.linked).length+'/3';
@@ -60,9 +63,10 @@ const input={mx:0,mz:0,mag:0,keys:{},guardHeld:false};
 const joy={id:null,ox:0,oy:0,x:0,y:0};
 function press(q){if(!state.running||state.paused||state.mapOpen)return;if(dialogOpen){advanceDialog();return;}if(P.dead||state.win)return;
   if(q==='interact'){if(!interact())flashBtn(q);return;}
-  if(P.seal>0&&(q==='s1'||q==='s2'||q==='sw'||q==='ult')){flashBtn(q);popNum(P.x,2.6,P.z,'봉인 — '+(P.sealName||'단절'),'immune');return;}
+  if((q==='o1'||q==='o2')&&!ougiReady(+q[1])){flashBtn(q);popNum(P.x,2.6,P.z,ougiWhyNot(+q[1]),'info');return;}
+  if(P.seal>0&&(q==='s1'||q==='s2'||q==='sw'||q==='ult'||q==='o1'||q==='o2')){flashBtn(q);popNum(P.x,2.6,P.z,'봉인 — '+(P.sealName||'단절'),'immune');return;}
   if(!ready(q)){flashBtn(q);if((q==='s1'||q==='s2')&&P.cds[skillId(q[1])]<=0&&P.yr<skillCost(skillId(q[1])))popNum(P.x,2.6,P.z,'영로 부족 ('+skillCost(skillId(q[1]))+' 필요)','info');}P.queue=q;P.queueT=0.35;}
-const BTN={j1:'bJ1',j2:'bJ2',j3:'bJ3',atk:'bAtk',str:'bAtk',jump:'bJump',s1:'bS1',s2:'bS2',dodge:'bDodge',dash:'bDash',sw:'bSw',ult:'bUlt',interact:'bInt'};
+const BTN={o1:'bO1',o2:'bO2',j1:'bJ1',j2:'bJ2',j3:'bJ3',atk:'bAtk',str:'bAtk',jump:'bJump',s1:'bS1',s2:'bS2',dodge:'bDodge',dash:'bDash',sw:'bSw',ult:'bUlt',interact:'bInt'};
 function flashBtn(q){const el=$(BTN[q]);if(!el)return;el.classList.remove('no');void el.offsetWidth;el.classList.add('no');}
 function bindBtn(id,q){const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();el.classList.add('down');press(q);});
   const up=()=>el.classList.remove('down');el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('pointerleave',up);el.addEventListener('contextmenu',e=>e.preventDefault());}
@@ -76,10 +80,10 @@ function atkUp(){if(!atkHold.down)return;atkHold.down=false;if(!atkHold.fired)pr
 function updateHold(dt){if(atkHold.down&&!atkHold.fired){atkHold.t+=dt;if(atkHold.t>=HOLD_T){atkHold.fired=true;
   if(isAir())press(atkHold.src==='touch'?'str':'atk');else press('str');}}}
 {const el=$('bAtk');el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();el.classList.add('down');atkDown('touch',false);});const up=()=>{el.classList.remove('down');atkUp();};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('pointerleave',up);el.addEventListener('contextmenu',e=>e.preventDefault());}
-bindBtn('bJump','jump');bindBtn('bS1','s1');bindBtn('bS2','s2');bindBtn('bDodge','dodge');bindBtn('bDash','dash');bindBtn('bSw','sw');bindBtn('bUlt','ult');bindBtn('bInt','interact');
+bindBtn('bJump','jump');bindBtn('bS1','s1');bindBtn('bS2','s2');bindBtn('bDodge','dodge');bindBtn('bDash','dash');bindBtn('bSw','sw');bindBtn('bUlt','ult');bindBtn('bO1','o1');bindBtn('bO2','o2');bindBtn('bInt','interact');
 {const el=$('bGuard');el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();el.classList.add('down');if(dialogOpen){advanceDialog();return;}input.guardHeld=true;});const up=()=>{el.classList.remove('down');input.guardHeld=false;};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('pointerleave',up);el.addEventListener('contextmenu',e=>e.preventDefault());}
 for(const [id,k] of [['bJ1','yeonha'],['bJ2','mae'],['bJ3','all']]){const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();tryJoint(k);});}
-const KMAP={};{const K=CONFIG.keys;KMAP[K.skill1]='s1';KMAP[K.skill2]='s2';KMAP[K.ult]='ult';KMAP[K.switch]='sw';KMAP[K.jump]='jump';KMAP[K.interact]='interact';for(const k of K.dodge)KMAP[k]='dodge';}
+const KMAP={};{const K=CONFIG.keys;KMAP[K.skill1]='s1';KMAP[K.skill2]='s2';KMAP[K.ult]='ult';KMAP[K.ougi]='o1';KMAP[K.ultOugi]='o2';KMAP[K.switch]='sw';KMAP[K.jump]='jump';KMAP[K.interact]='interact';for(const k of K.dodge)KMAP[k]='dodge';}
 addEventListener('keydown',e=>{const k=e.code,K=CONFIG.keys;
   if(k===K.master){e.preventDefault();if(!e.repeat)toggleMaster();return;}
   if(k===K.settings){e.preventDefault();if(state.mapOpen)toggleMap();else if(!dialogOpen)togglePause();return;}

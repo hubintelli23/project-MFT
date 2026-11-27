@@ -1,4 +1,4 @@
-/* MFT 블루잉크 : 천년청묵 · js/combat.js · v1.4
+/* MFT 블루잉크 : 천년청묵 · js/combat.js · v1.5
    전투 판정 — 가드 · 패링(슈아 반격) · 스웨이 · 강체 · 무적 · 방어막 · 스태거(무력화) · 가드파쇄
    전투 자원 — 청명도 · 영로 · 영로화경 / 동료 지원 게이지 · 공동 오의(쌍안연화 · 녹기쌍룡 · 대지개화 · 삼라만화)
    수치는 data/config.js의 combat · resource · support · baekhwa */
@@ -49,7 +49,7 @@ function updateGuard(dt){P.parryT-=dt;P.parryCd-=dt;P.guardBroken-=dt;P.parrySea
 function srcFront(src){if(!src||src.x===undefined)return true;const a=Math.atan2(src.x-P.x,src.z-P.z);return Math.abs(angDiff(a,P.ang))<=100*DEG;}
 function guardBreak(type){P.guarding=false;P.guardBroken=CONFIG.combat.guardBreakStun+0.4;popNum(P.x,2.7,P.z,type==='grab'?'잡기 — 가드 불가':'가드파쇄!','hurt');burst(P.x,1.3,P.z,0x8a1f9a,14,6,0.4);}
 const COUNTER_NAME={brush:'묵막 패링 — 슈아 반격',sword:'역린의 검무 : 녹각공명',yeonha:'철갑산 패링 — 철선 반격',yeonhaR:'적안 패링 — 혈월 반격',maehyang:'은침 패링 — 회맥 반격',maehyangE:'대지 패링 — 연근 반격'};
-function parrySuccess(src,type){const C=CONFIG.combat;if(src&&src.onParry)src.onParry(src);P.parryT=0;P.parryCd=0;P.iframe=Math.max(P.iframe,0.3);stats.parries++;hitstop=0.14;shake(0.35);
+function parrySuccess(src,type){const C=CONFIG.combat;ougiGain(CONFIG.ougi.parry);if(src&&src.onParry)src.onParry(src);P.parryT=0;P.parryCd=0;P.iframe=Math.max(P.iframe,0.3);stats.parries++;hitstop=0.14;shake(0.35);
   addClarity(CONFIG.resource.clarityParry);addYr(CONFIG.resource.yrParry);supGain(CONFIG.support.parry);skillName(COUNTER_NAME[P.mode]);
   const dmg=P.mode==='sword'?26:16;
   for(const e of targetsInArc(P.x,P.z,P.ang,3.8,PI)){const r=pdmg(dmg);if(!dealE(e,r.v,r.crit,'counter',{stg:C.parryStagger}))continue;if(e.dead)continue;
@@ -62,13 +62,13 @@ function parrySuccess(src,type){const C=CONFIG.combat;if(src&&src.onParry)src.on
   if(boss&&boss.runeActive&&runes.length&&runes.every(r=>r.linked))breakRunes();
   if(!flags.parry){flags.parry=1;banner('패링 성공 — 슈아 반격! 적의 스태거를 크게 깎고 청명도 · 영로 · 지원 게이지가 찹니다',3.2);}}
 /* ---------- 스웨이 ---------- */
-function swaySuccess(src,type){P.swayT=0;P.swayCtr=CONFIG.combat.swayCounter;stats.sways++;state.slowT=0.45;skillName('스웨이');
+function swaySuccess(src,type){ougiGain(CONFIG.ougi.sway);P.swayT=0;P.swayCtr=CONFIG.combat.swayCounter;stats.sways++;state.slowT=0.45;skillName('스웨이');
   addClarity(CONFIG.resource.claritySway);addYr(CONFIG.resource.yrSway);supGain(CONFIG.support.sway);
   popNum(P.x,2.6,P.z,'스웨이 — 반격 기회','info');burst(P.x,1.1,P.z,0xe8fff4,14,5,0.35);afterimage();
   if(!flags.sway){flags.sway=1;banner('스웨이 성공 — '+CONFIG.combat.swayCounter+'초 안에 공격하면 피해 '+CONFIG.combat.swayBonus+'배 · 스태거 2배',3);}}
 
 /* ---------- 피격 판정 ---------- */
-function hurtPlayer(dmg,opt={}){if(state.over||state.win||P.dead)return;if(P.guardBuffT>0&&opt.type!=='lethal')dmg*=0.75;
+function hurtPlayer(dmg,opt={}){if(state.over||state.win||P.dead)return;if(P.curse>0)dmg*=1+0.03*P.curse;if(P.exposed>0&&opt.type!=='lethal'){dmg*=1.5;P.exposed=0;popNum(P.x,3,P.z,'간파당함 — 피해 1.5배','hurt');}if(P.guardBuffT>0&&opt.type!=='lethal')dmg*=0.75;
   const type=opt.type||'normal',src=opt.src||null,C=CONFIG.combat;
   if(masterOn('god')){popNum(P.x,2.3,P.z,'무적','immune');return;}
   if(P.invuln>0){if(type==='lethal')popNum(P.x,2.6,P.z,'무적 — 즉사 무효','info');return;}
@@ -89,6 +89,7 @@ function hurtPlayer(dmg,opt={}){if(state.over||state.win||P.dead)return;if(P.gua
     else if(armor&&!guarded&&d>=6&&state.time-(flags.armorT||0)>1){flags.armorT=state.time;popNum(P.x,2.9,P.z,'강체','immune');}}
   if(opt.onHit)opt.onHit();
   if(P.hp<=P.maxHp*0.2&&P.hp>0&&P.yeonhaCd<=0&&PARTY.yeonha.hp>0)yeonhaRescue();
+  if(P.hp<=0&&P.deathWard>0){P.hp=1;P.deathWard=0;P.invuln=Math.max(P.invuln,1.2);showCut('생사전환');popNum(P.x,3,P.z,'치명상을 버텼다','info');}
   if(P.hp<=0){P.hp=0;if(!koSwap())gameOver();}}
 function burnPlayer(dps,dt){if(P.dead||P.invuln>0||P.taintImmune>0||masterOn('god'))return;P.burnT=(P.burnT||0)-dt;if(P.burnT>0)return;P.burnT=0.5;
   const d=dps*0.5;P.hp-=d;stats.taken+=d;popNum(P.x,2.2,P.z,Math.round(d)||1,'hurt');if(P.hp<=P.maxHp*0.2&&P.hp>0&&P.yeonhaCd<=0&&PARTY.yeonha.hp>0)yeonhaRescue();if(P.hp<=0){P.hp=0;if(!koSwap())gameOver();}}
@@ -99,27 +100,31 @@ function staggerHit(e,v,extra){if(e.dead||!e.stgMax||e.groggy>0)return;const C=C
   else if(e.armorT>0)s*=C.armorStaggerMul;
   if(P.swayBoost>0)s*=2;
   e.stg-=s;e.barDirty=true;if(e.stg<=0){e.stg=0;groggy(e);}}
-function groggy(e){const C=CONFIG.combat,isB=e.type==='boss';e.groggy=isB?C.groggyTime:C.mobGroggyTime;e.stun=Math.max(e.stun,e.groggy);stats.groggy++;
+function groggy(e){const C=CONFIG.combat,isB=e.type==='boss';if(isB)ougiGain(CONFIG.ougi.groggy);e.groggy=isB?C.groggyTime:C.mobGroggyTime;e.stun=Math.max(e.stun,e.groggy);stats.groggy++;
   if(isB){e.action=null;cancelStrikes(e);e.stance=0;e.pulling=0;e.armorT=0;banner('무력화! '+BOSSES[e.id].name+' — '+C.groggyTime+'초간 받는 피해 '+C.groggyDamageMul+'배',2.6,'big');hitstop=0.15;shake(0.4);}
   popNum(e.x,3,e.z,'무력화','info');burst(e.x,1.5,e.z,0xf2d36b,16,6,0.4);supGain(CONFIG.support.groggy);addClarity(CONFIG.resource.clarityGroggy);}
 function updateEnemyCombat(e,dt){if(e.groggy>0){e.groggy-=dt;if(e.groggy<=0){e.stg=e.stgMax;e.barDirty=true;}}if(e.armorT>0)e.armorT-=dt;if(e.samra>0)e.samra-=dt;}
 function breakBarrier(b){if(!b||b.dead)return false;if(b.runeActive&&runes.length){breakRunes();return true;}if(b.barrier){if(b.id==='baekjin')bjBreakBarrier(b);else if(BOSS_BREAK[b.id])BOSS_BREAK[b.id](b);else bossShatter(b,BOSSES[b.id].brokenStun||5,'결계 파쇄');return true;}return false;}
 
 /* ---------- 공동 오의 ---------- */
-function canJoint(k){if(!PARTY||!state.running||P.dead||P.char!=='yeonwoo')return false;const S=PARTY.sup;
-  if(k==='yeonha')return PARTY.yeonha.hp>0&&S.yeonha>=100;
-  if(k==='mae')return PARTY.maehyang.hp>0&&S.maehyang>=100;
-  return !PARTY.samraUsed&&(P.baek>=75||P.hwag||P.nokgi>0)&&PARTY.yeonha.hp>0&&PARTY.maehyang.hp>0&&S.yeonha>=100&&S.maehyang>=100;}
-function jointWhyNot(k){if(P.char!=='yeonwoo')return '공동 오의는 연우를 조작할 때만 쓸 수 있습니다';
+/* v1.5 — 공동 오의는 누구를 조작하든 참여 인물이 모두 살아 있고 조건만 맞으면 사용 가능 */
+const jAlive=id=>id===P.char?P.hp>0:(PARTY[id]&&PARTY[id].hp>0);
+const JOINT_NEED={yeonha:['yeonwoo','yeonha'],mae:['yeonwoo','maehyang'],all:['yeonwoo','yeonha','maehyang']};
+function canJoint(k){if(!PARTY||!state.running||P.dead)return false;const S=PARTY.sup;if(!JOINT_NEED[k].every(jAlive))return false;
+  if(k==='yeonha')return S.yeonha>=100;
+  if(k==='mae')return S.maehyang>=100;
+  return !PARTY.samraUsed&&(P.baek>=75||P.hwag||P.nokgi>0)&&S.yeonha>=100&&S.maehyang>=100;}
+function jointWhyNot(k){const dead=JOINT_NEED[k].filter(id=>!jAlive(id));if(dead.length)return dead.map(id=>CHARACTERS[id].name).join(' · ')+'이(가) 쓰러져 있어 사용할 수 없습니다';
   if(k==='all'){if(PARTY.samraUsed)return '삼라만화는 전투당 1회';if(!(P.baek>=75||P.hwag||P.nokgi>0))return '침식도 3단계 이상 필요';return '연하 · 매향 지원 게이지 모두 가득 필요';}
   return (k==='yeonha'?'연하':'매향')+' 지원 게이지가 가득 차야 합니다';}
 function tryJoint(k){if(!state.running||state.paused||state.mapOpen||dialogOpen||P.dead||state.win)return false;if(P.seal>0){popNum(P.x,2.6,P.z,'봉인 — '+(P.sealName||'단절'),'immune');return false;}
   if(P.act&&P.act.name==='ult'){return false;}
   if(!canJoint(k)){popNum(P.x,2.6,P.z,jointWhyNot(k),'info');flashBtn(k==='yeonha'?'j1':k==='mae'?'j2':'j3');return false;}
   P.act=null;P.queue=null;P.guarding=false;stats.joints++;
-  if(k==='yeonha'){PARTY.sup.yeonha=0;showCameo('yeonha',2.2);P.mode==='sword'?jointNokgiSsangryong():jointSsangan();}
-  else if(k==='mae'){PARTY.sup.maehyang=0;showCameo('maehyang',2.2);jointDaeji();}
-  else{PARTY.sup.yeonha=0;PARTY.sup.maehyang=0;PARTY.samraUsed=true;showCameo('yeonha',3);showCameo('maehyang',3);jointSamra();}
+  const cam=(ids,t)=>{for(const id of ids)if(id!==P.char)showCameo(id,t);};const ywMode=P.char==='yeonwoo'?P.mode:PARTY.yeonwoo.mode;
+  if(k==='yeonha'){PARTY.sup.yeonha=0;cam(JOINT_NEED.yeonha,2.2);ywMode==='sword'?jointNokgiSsangryong():jointSsangan();}
+  else if(k==='mae'){PARTY.sup.maehyang=0;cam(JOINT_NEED.mae,2.2);jointDaeji();}
+  else{PARTY.sup.yeonha=0;PARTY.sup.maehyang=0;PARTY.samraUsed=true;cam(JOINT_NEED.all,3);jointSamra();}
   return true;}
 /* 연우 & 연하 — 붓 오의 『쌍안연화 : 적청인과록』 */
 function jointSsangan(){P.invuln=1.6;showCut('쌍안연화 : 적청인과록');const cx=P.x+Math.sin(P.ang)*3,cz=P.z+Math.cos(P.ang)*3;

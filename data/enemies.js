@@ -1,4 +1,4 @@
-/* MFT 블루잉크 : 천년청묵 · data/enemies.js · v1.1
+/* MFT 블루잉크 : 천년청묵 · data/enemies.js · v1.5
    잡몹 · 보스 수치와 웨이브 구성. */
 'use strict';
 const ENEMIES={
@@ -127,13 +127,21 @@ Object.assign(BOSSES,{
   guya:{ name:'구야', title:'백명신궁 · 적염의 삼족오 (구해의 까마귀 신선)', hp:2400, stagger:420, walkSpeed:3.4, walkSpeedP2:4.0, phase2At:0.55,
     witherTime:5, witherDps:3,      // 적염 — 육체를 고사시키는 파동: 맞으면 지속 피해
     crowBuff:0.15,                  // 기억 수집 까마귀가 살아 있을 때마다 구야 피해 +15%
-    brokenStun:5, brokenDamageMul:1.5, damage:{dive:20, feather:11, wing:14, sun:18} },
+    brokenStun:5, brokenDamageMul:1.5, damage:{dive:20, feather:11, wing:14, sun:18, wind:13, yinyang:13, talisman:12} },   // 1페이즈 신선폼 · 2페이즈 신수폼
   haya:{ name:'하야', title:'백명신궁 · 청염의 하얀 토끼 (월계의 토끼 신선)', hp:2400, stagger:420, walkSpeed:4.0, walkSpeedP2:4.6, phase2At:0.55,
     blankTime:6,                    // 청염의 백지화: 예고 범위 · HUD가 지워지고 방어막이 사라짐 (패링하면 바로 풀림)
-    brokenStun:5, brokenDamageMul:1.5, damage:{crescent:13, halfmoon:16, fullmoon:15, blank:18} },
-  baekya:{ name:'백야', title:'백명신궁 · 백룡 — 태초의 기록자', hp:4200, stagger:540, walkSpeed:2.6, walkSpeedP2:3.0, phase2At:0.6, phase3At:0.25,
+    brokenStun:5, brokenDamageMul:1.5, damage:{crescent:13, halfmoon:16, fullmoon:15, blank:18, seonCut:13, petal:12, wave:14} },   // 1페이즈 신선폼 · 2페이즈 신수폼
+  baekya:{ name:'백야', title:'백명신궁 · 백룡 — 백룡의 신위', hp:3400, stagger:480, walkSpeed:3.0, walkSpeedP2:2.8, phase2At:0.55,   // 1페이즈 인간폼 · 2페이즈 용형
+    brokenStun:6, brokenDamageMul:1.5, damage:{fang:15, thrust:18, thunder:12, wave:14, counter:24, claw:16, breath:20, tail:16, gust:12} },
+  heukya:{ name:'흑야', title:'백명신궁 · 흑화한 백야 — 멸살의 신마', hp:4200, stagger:540, walkSpeed:3.2, walkSpeedP2:3.0, phase2At:0.6, phase3At:0.25,   // 1 인간폼 · 2 용형(칠흑 비늘 결계) · 3 공백의 심연
     abyssInterval:22,               // 3페이즈 즉사기 간격
-    brokenStun:8, brokenDamageMul:1.6, damage:{claw:16, breath:20, tail:16, gust:12, scale:14, abyss:9999} },
+    brokenStun:8, brokenDamageMul:1.6, damage:{slash:14, moon:18, triple:13, nova:15, maw:16, claw:17, breath:20, tail:16, gust:12, scale:14, abyss:9999} },
+  mukyeon:{ name:'묵연', title:'묵영회 · 독천무영', hp:2600, stagger:400, walkSpeed:3.8, walkSpeedP2:4.4, phase2At:0.65, phase3At:0.3,
+    brokenStun:5, brokenDamageMul:1.5, damage:{slash:13, pierce:17, blade:12, burst:18, mimic:20, five:16} },
+  yeonmuk:{ name:'연묵', title:'태초의 수수사 · 청명도 / 탁명도', hp:3000, stagger:460, walkSpeed:3.6, walkSpeedP2:4.4, phase2At:0.65, phase3At:0.3,   // 1 청명도 · 2 탁명도 · 3 합일
+    regenHeal:0.08, erodeDps:4, lethalInterval:20,
+    brokenStun:5, brokenDamageMul:1.5, damage:{cheong:13, tak:15} },
+  dummy:{ name:'연습용 허수아비', title:'연습장 · 공격하지 않음 · 체력 무한', hp:999999, stagger:400, walkSpeed:0, phase2At:0, brokenStun:3, brokenDamageMul:1.5, damage:{} },
 });
 const BOSS=BOSSES.cheongryu;   // 예전 코드 호환용 (청류)
 // 웨이브 구성 — type: rusher(탁기 궤웅) / eater(묵식귀), x·z: 등장 위치(전투 구역 반지름 15 안)
@@ -145,18 +153,21 @@ const WAVES=[
 
 // 스테이지(보스 선택) — waves:true면 잡몹 웨이브 후 보스 등장
 const STAGES=[
+  {id:'training', group:'연습장', boss:'dummy', name:'연습장', sub:'허수아비 · 딜량 측정', waves:false, theme:'cheongok', tip:'가만히 서 있는 허수아비 — 총 피해 · DPS · 최대 한 방 측정', training:true},
   {id:'cheongok', group:'5대 가문', boss:'cheongryu', name:'청옥림', sub:'청류 · 물의 흐름과 반격', waves:true, theme:'cheongok', tip:'유수 반격 자세 · 정화 룬 파회법'},
   {id:'seolbaek', group:'5대 가문', boss:'baekjin', name:'설백산', sub:'백진 · 방패와 가드파쇄', waves:false, theme:'seolbaek', tip:'정면 가드 · 강체 · 가드파쇄 · 스태거'},
   {id:'zaun', group:'5대 가문', boss:'zayeong', name:'자운곡', sub:'자영 · 환영 분신과 거울', waves:false, theme:'zaun', tip:'분신은 붓으로 걷어내기 · 위상 역전 · 거울 룬'},
   {id:'cheonghoe', group:'5대 가문', boss:'igyeom', name:'청회원', sub:'이겸 · 금제와 패링', waves:false, theme:'cheonghoe', tip:'금제(공격 · 이동 · 전환 금지) · 사슬 · 룬 번개 패링'},
   {id:'swamp', group:'5대 가문', boss:'sahyeon', name:'연분홍 늪', sub:'사현 · 그림자와 스웨이', waves:false, theme:'swamp', tip:'그림자 잠행 · 등 뒤 기습 · 중독 · 붓으로 진짜 찾기'},
   {id:'magung', group:'마교', boss:'cheonjehyeok', name:'구해 마궁', sub:'천제혁 · 가드 · 패링 · 스웨이', waves:false, theme:'magung', tip:'가드 불가 · 잡기 · 즉사기 · 침식'},
+  {id:'mukyeon', group:'묵영회', boss:'mukyeon', name:'묵영의 회랑', sub:'묵연 · 허상 검과 모방', waves:false, theme:'magung', tip:'탁명 낙인(패링으로 소거) · 묵선구속 · 모영검식 · 오룡강림 · 독천무영'},
   {id:'ether', group:'심원회 (드래곤 하트)', boss:'yunjae', name:'심원의 에테르로', sub:'윤재 · 에테르의 흐름', waves:false, theme:'simwon', tip:'결절 파괴 · 에테르 차단(봉인) · 영로 흡수'},
   {id:'balance', group:'심원회 (드래곤 하트)', boss:'seolryeong', name:'균형의 정원', sub:'설령 · 정화와 균형', waves:false, theme:'simwon', tip:'붓/검 번갈아 치기 · 균형 회복 반격 · 침식도 정화'},
   {id:'archive', group:'심원회 (드래곤 하트)', boss:'muha', name:'기억의 서고', sub:'무하 · 기억과 기록', waves:false, theme:'simwon', tip:'방어 습관 기록 → 가드 불가/스웨이 불가로 바뀜 · 재연'},
   {id:'causal', group:'심원회 (드래곤 하트)', boss:'yeonhwi', name:'인과의 실타래', sub:'연휘 · 인과와 흐름', waves:false, theme:'simwon', tip:'미래 위치 예측 공격 · 인과 연결(패링으로 끊기)'},
   {id:'border', group:'심원회 (드래곤 하트)', boss:'doyun', name:'세계의 경계', sub:'도윤 · 경계와 수호', waves:false, theme:'simwon', tip:'경계 결계(가까이 · 가드파쇄) · 전장 축소'},
   {id:'wolgye', group:'월백 가문 (월계)', boss:'wollyeong', name:'월계', sub:'월령 · 거울과 인과역전', waves:false, theme:'wolgye', tip:'측후방 굴절 · 잔영 · 만월 고리 · 인과역전 저지'},
+  {id:'yeonmuk', group:'태초의 수수사', boss:'yeonmuk', name:'청탁의 경계', sub:'연묵 · 청명도 → 탁명도 → 합일', waves:false, theme:'simwon', tip:'청명간파 · 회생순환(가드파쇄) · 멸흔소거 · 명허침식 · 종허무극(즉사)'},
   {id:'fl_baekrin', group:'백명신궁 — 화염의 존재', boss:'baekrin', name:'화염의 회랑 · 백린', sub:'백린 · 중간 보스', waves:false, theme:'baekmyeong', tip:'천소 — 방어막을 태우는 백염'},
   {id:'fl_cheonghwi', group:'백명신궁 — 화염의 존재', boss:'cheonghwi', name:'화염의 회랑 · 청휘', sub:'청휘 · 중간 보스', waves:false, theme:'baekmyeong', tip:'정화 — 낙인을 씻어내는 청염'},
   {id:'fl_jeokseom', group:'백명신궁 — 화염의 존재', boss:'jeokseom', name:'화염의 회랑 · 적섬', sub:'적섬 · 중간 보스', waves:false, theme:'baekmyeong', tip:'단절 — 기술을 끊는 적염'},
@@ -167,5 +178,6 @@ const STAGES=[
   {id:'fl_heukrang', group:'백명신궁 — 화염의 존재', boss:'heukrang', name:'화염의 회랑 · 흑랑', sub:'흑랑 · 중간 보스', waves:false, theme:'baekmyeong', tip:'잔상 — 같은 공격이 한 번 더'},
   {id:'guya', group:'백명신궁', boss:'guya', name:'적염의 하늘', sub:'구야 · 적염의 삼족오', waves:false, theme:'guya', tip:'하늘로 날아올라 급강하 · 고사 파동 · 기억 수집 까마귀'},
   {id:'haya', group:'백명신궁', boss:'haya', name:'청염의 달', sub:'하야 · 청염의 하얀 토끼', waves:false, theme:'haya', tip:'4연격 · 반달 공간 왜곡 · 청염의 백지화(예고 · HUD 지워짐)'},
-  {id:'baekmyeong', group:'백명신궁', boss:'baekya', name:'백명 — 0계', sub:'백야 · 백룡 → 흑룡 (최종)', waves:false, theme:'baekya', tip:'칠흑 비늘 결계(녹기현경 · 삼라만화) · 흑백 폭풍 · 즉사기'},
+  {id:'baekmyeong', group:'백명신궁', boss:'baekya', name:'백명 — 백룡', sub:'백야 · 인간폼 → 용형', waves:false, theme:'baekya', tip:'용린 전진 가드(가드파쇄 · 측후방) · 신수의 역린 반격 · 천뢰 · 백룡의 성벽'},
+  {id:'heukya', group:'백명신궁', boss:'heukya', name:'백명 — 0계 · 흑룡', sub:'흑야 · 인간폼 → 용형 (최종)', waves:false, theme:'baekya', tip:'재앙 인장 누적 · 재앙의 아귀 · 칠흑 비늘 결계(녹기현경 · 삼라만화) · 공백의 심연'},
 ];

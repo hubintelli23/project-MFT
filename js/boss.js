@@ -1,4 +1,4 @@
-/* MFT 블루잉크 : 천년청묵 · js/boss.js · v1.3
+/* MFT 블루잉크 : 천년청묵 · js/boss.js · v1.5
    보스 공통(등장 · 행동 · 연출 · 격파) + 청류 패턴 · 페이즈 · 인화 룬
    다른 보스는 js/bosses/ 폴더 — BOSS_INIT · BOSS_AI · BOSS_ANIM 목록에 등록 */
 'use strict';
@@ -40,6 +40,9 @@ function animBeast(b,dt){const u=b.mesh.userData;const pending=strikes.some(s=>s
   u.body.position.y=(u.baseY||0)+hop;u.body.rotation.x=pending?-0.18:(b.stun>0?0.3:0);if(u.aura)u.aura.material.opacity=(b.p2?0.22:0.12)+0.06*Math.sin(state.time*8);
   if(u.wings)for(const w of u.wings)w.rotation.z=w.userData.s*(0.3+Math.sin(state.time*(b.fly?10:3))*0.35);
   u.stars.visible=b.stun>0;if(b.stun>0)u.stars.rotation.y+=dt*5;bossArmorFx(b);}
+/* v1.5 — 보스 형태 바꾸기 (신선폼 → 신수폼, 인간폼 → 용형 등): 모델을 통째로 교체 */
+function bossSwapMesh(b,avatarId,r){const old=b.mesh;const m=AVATARS[avatarId]();m.position.copy(old.position);m.rotation.y=old.rotation.y;scene.remove(old);b.mesh=m;setMats(b,[m.userData.robe]);scene.add(m);
+  if(r)b.r=r;b.form=avatarId;burst(b.x,2,b.z,0xffffff,40,10,0.6,1.2);ringFx(b.x,b.z,1,8,0xffffff,0.8,0.2,0.9);shake(0.6);}
 /* 보스 주위 원형 배치 좌표 */
 function ringPts(n,r,off=0){const a=[];for(let i=0;i<n;i++){const t=off+i*TAU/n;a.push([Math.cos(t)*r,Math.sin(t)*r]);}return a;}
 function bossArmorFx(b){const u=b.mesh.userData;if(u.armorM)u.armorM.material.opacity=b.armorT>0?0.22+0.1*Math.sin(state.time*16):0;}

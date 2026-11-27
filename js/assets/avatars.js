@@ -1,4 +1,4 @@
-/* MFT 블루잉크 : 천년청묵 · js/assets/avatars.js · v1.4
+/* MFT 블루잉크 : 천년청묵 · js/assets/avatars.js · v1.5
    아바타(캐릭터 모델) — 연우 · 연하 · 매향 · 청류 · 백진 · 천제혁 · 탁기 궤웅 · 묵식귀 · 기사 환영 · 아크 룬
    캐릭터 모습을 바꾸려면 AVATARS 목록의 만드는 함수를 고칩니다. 색·크기는 data/characters.js
    (나중에 .glb 모델로 바꿀 때는 같은 이름의 함수가 3D 오브젝트를 돌려주면 됩니다.
@@ -103,6 +103,11 @@ function makeBeast(C){const g=new T.Group();g.rotation.order='YXZ';const u={};co
   const k=C.kind,S=C.size||1;
   if(k==='spirit'){const gown=M(new T.ConeGeometry(0.7,2.2,10,1,true),bm,0,1.5,0);gown.material.side=T.DoubleSide;M(new T.SphereGeometry(0.32,12,10),lam(0xf4fff4,0x2a6a3a),0,2.85,0);
     for(const s of[-1,1]){const w=new T.Mesh(new T.ConeGeometry(0.35,1.6,4),new T.MeshBasicMaterial({color:C.flame,transparent:true,opacity:0.5}));w.position.set(0.6*s,2.1,-0.1);w.rotation.z=-1.1*s;body.add(w);}u.baseY=0.4;}
+  else if(k==='rabbit'){const b=M(new T.SphereGeometry(0.85,14,12),bm,0,1.1,0);b.scale.set(1,1,1.25);M(new T.SphereGeometry(0.5,12,10),bm,0,1.95,0.75);
+    for(const s of[-1,1]){const ear=M(new T.CylinderGeometry(0.09,0.13,1.1,8),bm,0.18*s,2.75,0.6);ear.rotation.set(-0.25,0,-0.15*s);const inn=new T.Mesh(new T.CylinderGeometry(0.05,0.07,0.8,6),fm);inn.position.set(0.18*s,2.75,0.68);inn.rotation.copy(ear.rotation);body.add(inn);}
+    for(const s of[-1,1]){const e=new T.Mesh(new T.SphereGeometry(0.07,6,6),fm);e.position.set(0.2*s,2.02,1.18);body.add(e);}
+    for(const[x,z]of[[-0.4,0.5],[0.4,0.5],[-0.45,-0.55],[0.45,-0.55]])M(new T.SphereGeometry(0.22,8,6),bm,x,0.25,z);M(new T.SphereGeometry(0.28,8,6),lam(0xffffff),0,1.2,-1.05);
+    const bl=new T.Mesh(new T.BoxGeometry(0.08,1.4,0.03),lam(0xcfe8ff,0x2a6ac0));bl.position.set(0.85,1.3,0.4);bl.rotation.set(0.3,0,-0.6);body.add(bl);}
   else if(k==='crow'){M(new T.SphereGeometry(0.85,14,12),bm,0,1.9,0).scale.set(1,0.95,1.35);M(new T.SphereGeometry(0.45,12,10),bm,0,2.75,0.85);M(new T.ConeGeometry(0.16,0.6,6),lam(0xe8b030,0x3a2a00),0,2.7,1.45).rotation.x=PI/2;
     for(const s of[-1,1]){const e=new T.Mesh(new T.SphereGeometry(0.07,6,6),fm);e.position.set(0.22*s,2.85,1.15);body.add(e);}
     for(const x of[-0.3,0,0.3]){M(new T.CylinderGeometry(0.06,0.05,1.2,5),lam(0xe8b030,0x3a2a00),x,0.7,0.1);}
@@ -133,6 +138,28 @@ function makeHaya(){const C=CHARACTERS.haya;const g=makeHuman(C);g.scale.setScal
 function makeSimwon(id){const C=CHARACTERS[id];const g=makeHuman(C);g.scale.setScalar(C.scale||1.3);const u=g.userData;u.hand.add(makeSword(C.swordLength||1.3,C.swordColor||0xf4f4f4,C.swordGlow||0x3a3a3a));
   const orb=new T.Mesh(new T.OctahedronGeometry(0.16,0),new T.MeshBasicMaterial({color:C.shard||0xe8fff4}));orb.position.set(0,1.45,0.3);g.add(orb);u.shard=orb;   // 드래곤 하트 파편
   const aura=new T.Mesh(new T.SphereGeometry(1.3,16,12),MB(C.aura||C.acc,0.08));aura.position.y=1.2;g.add(aura);u.flameAura=aura;return bossExtras(g);}
+/* ---------- v1.5 — 백야/흑야 인간폼 · 구야 신선폼 · 하야 신수폼(토끼) · 묵연 · 연묵 · 연습용 허수아비 ---------- */
+function makeHumanBoss(C,weapon,extra){const g=makeHuman(C);g.scale.setScalar(C.scale||1.35);const u=g.userData;if(weapon)u.hand.add(weapon);if(extra)extra(g,u,C);
+  const aura=new T.Mesh(new T.SphereGeometry(1.3,16,12),MB(C.aura||C.acc,0.08));aura.position.y=1.2;g.add(aura);u.flameAura=aura;return bossExtras(g);}
+function addHorns(g,col){for(const s of[-1,1]){const h=new T.Mesh(new T.ConeGeometry(0.06,0.42,5),lam(col,0x1a1a1a));h.position.set(0.13*s,2.32,-0.02);h.rotation.set(-0.5,0,-0.35*s);g.add(h);}}
+function makeBaekyaHuman(){const C=CHARACTERS.baekyaH;return makeHumanBoss(C,makeGreatBlade({bladeColor:0xf4f8ff,bladeGlow:0x4a6a9a}),(g,u)=>{addHorns(g,0xe8e0c8);
+  const cape=new T.Mesh(new T.ConeGeometry(0.7,1.6,10,1,true),new T.MeshLambertMaterial({color:0xf4f4f0,emissive:0x2a3040,side:T.DoubleSide}));cape.position.set(0,1.1,-0.18);g.add(cape);});}
+function makeHeukyaHuman(){const C=CHARACTERS.heukyaH;return makeHumanBoss(C,makeGreatBlade({bladeColor:0x1a1416,bladeGlow:0x8a1018}),(g,u)=>{addHorns(g,0x2a1a1a);
+  for(let i=0;i<5;i++){const c=new T.Mesh(new T.BoxGeometry(0.03,0.5,0.03),new T.MeshBasicMaterial({color:0xc8202a}));c.position.set(rand(-0.3,0.3),1.2+rand(-0.4,0.4),0.26);c.rotation.z=rand(-0.6,0.6);g.add(c);}});}
+function makeGuyaSeon(){const C=CHARACTERS.guyaS;const fan=new T.Group();const leaf=new T.Mesh(new T.CircleGeometry(0.5,16,0,PI*0.8),new T.MeshLambertMaterial({color:0xf4e8d8,emissive:0x3a1010,side:T.DoubleSide}));leaf.rotation.z=-PI*0.9;leaf.position.y=-0.3;fan.add(leaf);
+  const rib=new T.Mesh(new T.CylinderGeometry(0.02,0.02,0.5,5),lam(0x5a1a14));rib.position.y=-0.2;fan.add(rib);
+  return makeHumanBoss(C,fan,(g,u)=>{for(let i=0;i<4;i++){const t=new T.Mesh(new T.PlaneGeometry(0.12,0.28),new T.MeshBasicMaterial({color:0xf2d36b,side:T.DoubleSide}));const a=i/4*TAU;t.position.set(Math.cos(a)*0.75,1.6,Math.sin(a)*0.75);g.add(t);(u.tal=u.tal||[]).push(t);}
+    const hat=new T.Mesh(new T.CylinderGeometry(0.12,0.2,0.22,8),lam(0x1a1416));hat.position.y=2.28;g.add(hat);});}
+function makeMukyeon(){const C=CHARACTERS.mukyeon;return makeHumanBoss(C,makeSword(1.45,0x2a2a30,0x5a3a7a),(g,u)=>{const veil=new T.Mesh(new T.ConeGeometry(0.75,1.9,10,1,true),new T.MeshLambertMaterial({color:0x141418,emissive:0x1a0a2a,side:T.DoubleSide,transparent:true,opacity:0.85}));veil.position.set(0,1.0,-0.1);g.add(veil);
+  const mask=new T.Mesh(new T.BoxGeometry(0.3,0.14,0.06),new T.MeshBasicMaterial({color:0x8a6ac0}));mask.position.set(0,1.98,0.21);g.add(mask);});}
+function makeYeonmuk(){const C=CHARACTERS.yeonmuk;return makeHumanBoss(C,null,(g,u)=>{u.wA=makeSword(1.4,0xc8fff0,0x1d6a58);u.hand.add(u.wA);u.wB=makeSword(1.4,0x2a1a3a,0x6a2a8a);u.wB.visible=false;u.hand.add(u.wB);
+  const off=makeSword(1.3,0x2a1a3a,0x6a2a8a);off.position.set(-0.42,1.2,0.1);off.rotation.set(-0.4,0,0.2);off.visible=false;g.add(off);u.wOff=off;
+  const halo=new T.Mesh(new T.TorusGeometry(0.32,0.03,6,24),new T.MeshBasicMaterial({color:0x6fe0b8}));halo.position.y=2.42;halo.rotation.x=PI/2;g.add(halo);u.halo=halo;});}
+function makeDummy(small){const g=new T.Group();g.rotation.order='YXZ';const u={};const wood=lam(0x8a6a40,0x1a1008),straw=lam(0xd8c080,0x2a2008);u.robe=straw;
+  const post=new T.Mesh(new T.CylinderGeometry(0.12,0.14,2.2,8),wood);post.position.y=1.1;g.add(post);const body=new T.Mesh(new T.CylinderGeometry(0.45,0.5,1.0,10),straw);body.position.y=1.45;g.add(body);
+  const ol=new T.Mesh(body.geometry,OL);ol.scale.setScalar(1.06);body.add(ol);const arm=new T.Mesh(new T.CylinderGeometry(0.07,0.07,1.8,6),wood);arm.rotation.z=PI/2;arm.position.y=1.7;g.add(arm);
+  const head=new T.Mesh(new T.SphereGeometry(0.32,12,10),straw);head.position.y=2.25;g.add(head);const ring=new T.Mesh(flatGeo(new T.RingGeometry(0.9,1.05,32)),MB(0xd9a330,0.6));ring.position.y=0.04;g.add(ring);
+  g.userData=u;u.body=g;if(small){g.scale.setScalar(0.7);return{g,body:body,mats:[straw]};}bossExtras(g);g.scale.setScalar(1.3);return g;}
 /* 룬(공용) — o.col 색 */
 function makeRuneStone(o){const g=new T.Group();const col=o&&o.col||0xf2d36b;const mt=lam(col,0x2a2a2a);const ped=new T.Mesh(new T.CylinderGeometry(0.55,0.75,0.5,8),lam(0x6a6a70));ped.position.y=0.25;g.add(ped);
   const body=new T.Mesh(new T.OctahedronGeometry(0.6,0),mt);body.position.y=1.7;body.scale.y=1.4;g.add(body);const ol=new T.Mesh(body.geometry,OL);ol.scale.setScalar(1.12);body.add(ol);
@@ -161,7 +188,10 @@ const AVATARS={
   jayo:()=>makeBeast(CHARACTERS.jayo), hwangroe:()=>makeBeast(CHARACTERS.hwangroe), hongak:()=>makeBeast(CHARACTERS.hongak), heukrang:()=>makeBeast(CHARACTERS.heukrang),
   wolfling:o=>{const g=makeBeast(Object.assign({},CHARACTERS.heukrang,{size:0.6}));g.remove(g.userData.armorM);return{g,body:g.userData.body,mats:[g.userData.robe]};},
   yunjae:()=>makeSimwon('yunjae'), seolryeong:()=>makeSimwon('seolryeong'), muha:()=>makeSimwon('muha'), yeonhwi:()=>makeSimwon('yeonhwi'), doyun:()=>makeSimwon('doyun'),
-  guya:()=>makeBeast(CHARACTERS.guya), haya:makeHaya, baekya:()=>makeBeast(CHARACTERS.baekya),
+  guya:makeGuyaSeon, guyaBeast:()=>makeBeast(CHARACTERS.guya), haya:makeHaya, hayaBeast:()=>makeBeast(CHARACTERS.hayaB),
+  baekya:makeBaekyaHuman, baekyaDragon:()=>makeBeast(CHARACTERS.baekya), heukya:makeHeukyaHuman, heukyaDragon:()=>makeBeast(CHARACTERS.heukya),
+  mukyeon:makeMukyeon, yeonmuk:makeYeonmuk, dummy:()=>makeDummy(false), dummySmall:()=>makeDummy(true),
+  phantomBlade:o=>{const g=new T.Group();const s=makeSword(1.2,0x2a2a30,0x5a3a7a);s.rotation.x=PI/2;s.position.y=1.2;g.add(s);const m=new T.MeshLambertMaterial({color:0x2a2a30,emissive:0x2a1a3a});const core=new T.Mesh(new T.SphereGeometry(0.2,8,6),m);core.position.y=1.2;g.add(core);return{g,body:core,mats:[m]};},
   crowling:o=>{const g=makeBeast(Object.assign({},CHARACTERS.guya,{}));g.scale.setScalar(0.45);g.remove(g.userData.armorM);return{g,body:g.userData.body,mats:[g.userData.robe]};},
   phantom:makePhantom, arcrune:makeArcRune, runestone:makeRuneStone, mirrorrune:makeMirrorRune,
   illusion:makeIllusion, shadowYeonwoo:makeShadowYeonwoo, shadowclone:makeShadowClone, wisp:makeSpiritWisp,

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MFT 블루잉크 : 천년청묵 · index.html · v1.4
+<!-- MFT 블루잉크 : 천년청묵 · index.html · v1.5
      화면 뼈대만 담고, 실제 내용은 css/ · data/ · js/ 폴더의 파일에서 불러옵니다. -->
 <html lang="ko">
 <head>
@@ -9,7 +9,7 @@
 <title>블루잉크 : 천년청묵 — 전투 체험판</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=1.3">
+<link rel="stylesheet" href="css/style.css?v=1.5">
 </head>
 <body>
 <div id="game"></div>
@@ -25,6 +25,7 @@
   <div class="grow"><span class="gl">영로</span><div class="bar"><div id="yrFill"></div><span id="yrTxt" class="btx"></span></div></div>
   <div class="grow"><span class="gl">침식도</span><div class="bar" id="bkBar"><div id="bkFill"></div><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i></div><span id="bkStage">0단계</span></div>
   <div class="grow" id="swRow"><span class="gl">연계</span><div class="bar"><div id="swFill"></div></div></div>
+  <div class="grow"><span class="gl">오의</span><div class="bar" id="ouBar"><div id="ouFill"></div><i style="left:50%"></i><span id="ouTxt" class="btx"></span></div></div>
   <div id="defTag"></div>
 </div>
 <div id="party" class="hud"></div>
@@ -36,6 +37,7 @@
   <div id="bsub"><div id="bpips"><span></span><span></span><span></span><span></span><span></span></div><span id="bstate"></span></div>
   <div id="bcall"></div>
 </div>
+<div id="trainHud" hidden><div class="tr" id="trainStats"></div><div class="tb"><button id="trReset">기록 초기화</button><button id="trSmall">작은 허수아비 3 · 없애기</button><button id="trExit">연습 종료</button></div></div>
 <div id="banner" class="hud"></div>
 <div id="skill" class="hud"></div>
 <div id="say" class="hud"><b id="sayN"></b><span id="sayT"></span></div>
@@ -58,6 +60,8 @@
   <button class="cb jt" id="bJ1" style="--s:48px;--r:234px;--b:160px" hidden><span id="lJ1">쌍안<br>연화</span><em>Z</em></button>
   <button class="cb jt" id="bJ2" style="--s:48px;--r:232px;--b:222px" hidden><span>대지<br>개화</span><em>X</em></button>
   <button class="cb jt" id="bJ3" style="--s:50px;--r:178px;--b:250px" hidden><span>삼라<br>만화</span><em>V</em></button>
+  <button class="cb ou" id="bO1" style="--s:50px;--r:18px;--b:298px;--f:0%"><div class="cd"></div><span id="lO1">오의</span><em>G</em></button>
+  <button class="cb ou" id="bO2" style="--s:50px;--r:76px;--b:298px;--f:0%"><div class="cd"></div><span id="lO2">궁극<br>오의</span><em>T</em></button>
   <button class="cb" id="bSw"  style="--s:58px;--r:200px;--b:26px"><div class="cd"></div><span id="lSw">전환<br>→검</span><em>Tab</em></button>
   <button class="cb" id="bUlt" style="--s:60px;--r:150px;--b:178px;--f:0%"><div class="cd"></div><span id="lUlt">천지<br>수묵</span><em>R</em></button>
 </div>
@@ -78,12 +82,13 @@
   <div class="stgHead">보스 선택 — 원하는 보스와 바로 겨루기</div>
   <div id="stageList"><b style="color:#8a2028">보스 목록을 불러오지 못했습니다 — 페이지를 새로고침해 주세요 (오래된 파일이 캐시에 남아 있을 수 있습니다)</b></div>
   <div class="howto">
-    <div><b>키보드·마우스</b>WASD 이동 · Shift 회피 · 우클릭 대쉬 · 좌클릭 공격 · 좌클릭 꾹(0.5초) 강공격 · Space 점프 · 공중에서 좌클릭 점프 공격 · 공중에서 Ctrl+좌클릭 점프 강공격 · Q·E 스킬 · R 궁극기 · Tab 형태 전환(연우 붓↔검 · 연하 철갑산↔한손검 · 매향 은침↔대지공명) · C 가드 · Z·X·V 공동 오의 · 1·2·3·4 교대(연우·연하·매향·해금 동료) · F 아이템 줍기 · M 지도 · Esc 설정 · ` 마스터 모드(테스트)</div>
+    <div><b>키보드·마우스</b>WASD 이동 · Shift 회피 · 우클릭 대쉬 · 좌클릭 공격 · 좌클릭 꾹(2.5초) 강공격 · Space 점프 · 공중에서 좌클릭 점프 공격 · 공중에서 Ctrl+좌클릭 점프 강공격 · Q·E 스킬 · R 궁극기 · Tab 형태 전환(연우 붓↔검 · 연하 철갑산↔한손검 · 매향 은침↔대지공명) · G 오의 · T 궁극 오의 · C 가드 · Z·X·V 공동 오의 · 1·2·3·4 교대(연우·연하·매향·해금 동료) · F 아이템 줍기 · M 지도 · Esc 설정 · ` 마스터 모드(테스트)</div>
     <div><b>터치</b>왼쪽 화면을 끌어서 이동 · 공격 버튼 탭 = 공격, 꾹 = 강공격 · 점프 후 공격 = 점프 공격, 점프 후 꾹 = 점프 강공격 · 왼쪽 파티 칸을 누르면 교대</div>
     <div><b>방어</b>C 가드(누르고 있기) · 맞기 직전에 가드 = 패링(슈아 반격) · 맞기 직전에 회피 = 스웨이(반격 기회) · 보라색 = 가드 불가 · 주황색 = 스웨이 불가 · 검은색 = 즉사</div>
     <div><b>공격</b>강공격 · 내려찍기 · 검 4타 · 점묵개화 = 가드파쇄(적 가드 · 강체를 깨고 스태거를 크게 깎음) · 스태거 0 = 무력화</div>
     <div><b>자원</b>청명도(가득 + 침식도 3단계 → 영로화경) · 영로(스킬 사용) · 침식도(백묵화 단계) · 녹기(녹기현경)</div>
-    <div><b>공동 오의</b>Z 연우&연하 · X 연우&매향 · V 삼라만화(침식도 3단계 + 두 지원 게이지 가득)</div>
+    <div><b>공동 오의</b>Z 연우&연하 · X 연우&매향 · V 삼라만화(침식도 3단계 + 두 지원 게이지 가득) — 참여 인물이 모두 살아 있으면 누구를 조작하든 사용</div>
+    <div><b>오의</b>G 개인 오의(오의 게이지 100) · T 궁극 오의(200 · 4단계) — 게이지는 피해 · 패링 · 스웨이 · 무력화로 충전</div>
   </div>
   <div class="tnote">가로 화면을 권장합니다 · 휴대폰에서 소리는 나오지 않습니다</div>
 </div></div>
@@ -101,7 +106,7 @@
     <div><b>공격</b>좌클릭 공격 · 꾹 0.5초 강공격</div>
     <div><b>점프</b>Space 점프 · 공중 좌클릭 점프 공격 · 공중 Ctrl+좌클릭 점프 강공격</div>
     <div><b>방어</b>C 가드(맞기 직전 = 패링) · Shift 회피(맞기 직전 = 스웨이)</div>
-    <div><b>기술</b>Q·E 스킬(영로 소모) · R 궁극기 · Tab 형태 전환(연우 · 연하 · 매향) · Z·X·V 공동 오의</div>
+    <div><b>기술</b>Q·E 스킬(영로 소모) · R 궁극기 · G 오의 · T 궁극 오의 · Tab 형태 전환(연우 · 연하 · 매향) · Z·X·V 공동 오의(누구를 조작해도 조건만 맞으면)</div>
     <div><b>교대</b>1 연우 · 2 연하 · 3 매향 · 4 해금 동료 (교대 진입 공격 · 쓰러지면 자동 교대)</div>
     <div><b>기타</b>F 아이템 줍기 · M 지도 · Esc 설정 · ` 마스터 모드(테스트)</div>
   </div>
@@ -122,25 +127,25 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!-- 수정한 파일의 버전을 올릴 때 아래 ?v= 값도 같이 올리면, 휴대폰 브라우저가 예전 파일을 쓰지 않습니다.
      js/assets/ = 배경 · 이펙트 · 무기 · 아바타 (나중에 교체 · 추가할 요소) · js/bosses/ = 보스별 패턴 -->
-<script src="js/version.js?v=1.4"></script>
-<script src="data/config.js?v=1.3"></script>
+<script src="js/version.js?v=1.5"></script>
+<script src="data/config.js?v=1.5"></script>
 <script src="data/skills.js?v=1.4"></script>
-<script src="data/characters.js?v=1.4"></script>
-<script src="data/enemies.js?v=1.1"></script>
-<script src="data/dialog.js?v=1.2"></script>
-<script src="data/story.js?v=1.1"></script>
-<script src="data/guests.js?v=1.3"></script>
+<script src="data/characters.js?v=1.5"></script>
+<script src="data/enemies.js?v=1.5"></script>
+<script src="data/dialog.js?v=1.5"></script>
+<script src="data/story.js?v=1.5"></script>
+<script src="data/guests.js?v=1.5"></script>
 <script src="data/items.js?v=0.5"></script>
 <script src="js/core.js?v=0.8"></script>
 <script src="js/assets/effects.js?v=0.8"></script>
 <script src="js/assets/background.js?v=1.1"></script>
 <script src="js/assets/weapons.js?v=1.4"></script>
-<script src="js/assets/avatars.js?v=1.4"></script>
+<script src="js/assets/avatars.js?v=1.5"></script>
 <script src="js/state.js?v=1.1"></script>
-<script src="js/player.js?v=1.4"></script>
-<script src="js/combat.js?v=1.4"></script>
+<script src="js/player.js?v=1.5"></script>
+<script src="js/combat.js?v=1.5"></script>
 <script src="js/enemies.js?v=1.1"></script>
-<script src="js/boss.js?v=1.3"></script>
+<script src="js/boss.js?v=1.5"></script>
 <script src="js/bosses/baekjin.js?v=1.0"></script>
 <script src="js/bosses/cheonjehyeok.js?v=1.0"></script>
 <script src="js/bosses/zayeong.js?v=1.0"></script>
@@ -149,12 +154,16 @@
 <script src="js/bosses/wollyeong.js?v=1.0"></script>
 <script src="js/bosses/simwon.js?v=1.1"></script>
 <script src="js/bosses/flames.js?v=1.1"></script>
-<script src="js/bosses/baekmyeong.js?v=1.1"></script>
-<script src="js/party.js?v=1.4"></script>
+<script src="js/bosses/baekmyeong.js?v=1.5"></script>
+<script src="js/bosses/mukyeon.js?v=1.5"></script>
+<script src="js/bosses/yeonmuk.js?v=1.5"></script>
+<script src="js/bosses/dummy.js?v=1.5"></script>
+<script src="js/party.js?v=1.5"></script>
 <script src="js/items.js?v=0.5"></script>
-<script src="js/master.js?v=1.3"></script>
-<script src="js/ui.js?v=1.4"></script>
-<script src="js/guests.js?v=1.3"></script>
-<script src="js/main.js?v=1.4"></script>
+<script src="js/master.js?v=1.5"></script>
+<script src="js/ui.js?v=1.5"></script>
+<script src="js/guests.js?v=1.5"></script>
+<script src="js/ougi.js?v=1.5"></script>
+<script src="js/main.js?v=1.5"></script>
 </body>
 </html>

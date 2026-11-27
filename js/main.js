@@ -1,8 +1,9 @@
-/* MFT 블루잉크 : 천년청묵 · js/main.js · v1.4
+/* MFT 블루잉크 : 천년청묵 · js/main.js · v1.5
    진행(스토리 모드 · 보스 선택 · 웨이브 · 보스) · 카메라 · 화면 전환 · 게임 루프 */
 'use strict';
 /* ================= 진행 ================= */
 function updateDirector(dt){const S=state;S.dirT+=dt;
+  if(S.training){if(!boss&&S.dirT>0.3){spawnBoss('dummy');boss.x=0;boss.z=2;S.stage='boss';}return;}
   const ST=curStage();
   if(S.mode==='story'&&!S.proDone){if(S.dirT>0.5){S.proDone=true;const ch=STORY[S.chapter];showCut(ch.title);if(ch.lines&&ch.lines.length)later(0.9,()=>{if(!state.over)dialog(ch.lines,()=>{S.dirT=0;});});}return;}
   if(S.stage==='wave'&&!ST.waves){if(S.dirT>0.8){S.stage='preboss';S.dirT=1.4;}return;}
@@ -34,6 +35,7 @@ function update(dt){state.time+=dt;
   if(state.invertT>0)state.invertT-=dt;if(state.lockTagT>0)state.lockTagT-=dt;if(state.blankT>0)state.blankT-=dt;if(P.seal>0)P.seal-=dt;if(P.regenT>0){P.regenT-=dt;P.hp=Math.min(P.maxHp,P.hp+P.maxHp*0.025*dt);}if(P.guardBuffT>0)P.guardBuffT-=dt;
   if(P.wither>0&&!state.win){P.wither-=dt;burnPlayer(P.witherDps||3,dt);}
   document.body.classList.toggle('blank',state.blankT>0);
+  if(state.training){state.trT=(state.trT||0)-dt;if(state.trT<=0){state.trT=0.25;trainHud();}}
   updateRunes(dt);updateWaves(dt);updateCjRings(dt);updateStrikes(dt);updateProj(dt);updatePuddles(dt);updateClones(dt);updateZones(dt);
   separate();clampArena(P,0.4);
   updateItems(dt);updateFields(dt);updateFx(dt);updateDecals(dt);
@@ -55,6 +57,9 @@ $('restartBtn').addEventListener('click',()=>{$('pauseScr').hidden=true;resetGam
 $('stageList').innerHTML=STAGES.map((st,i)=>(st.group&&(i===0||STAGES[i-1].group!==st.group)?`<div class="stgGroup">${st.group}</div>`:'')+`<button class="stg" data-i="${i}"><b>${i+1}. ${st.name} — ${BOSSES[st.boss].name}</b><span>${st.sub}</span><small>${st.tip}</small></button>`).join('');
 document.querySelectorAll('#stageList .stg').forEach(b=>b.addEventListener('click',()=>{selMode='single';selStage=STAGES[+b.dataset.i].id;$('title').hidden=true;resetGame();startGame();}));
 $('titleMaster').addEventListener('click',()=>toggleMaster());
+$('trReset').addEventListener('click',e=>{e.stopPropagation();trainReset();trainHud();});$('trSmall').addEventListener('click',e=>{e.stopPropagation();trainSmall();});
+$('trExit').addEventListener('click',e=>{e.stopPropagation();resetGame();$('trainHud').hidden=true;refreshTitle();$('title').hidden=false;});
+for(const id of['trReset','trSmall','trExit'])$(id).addEventListener('pointerdown',e=>e.stopPropagation());
 $('storyNew').addEventListener('click',()=>{storySave(0);startStory(0);});
 $('storyCont').addEventListener('click',()=>startStory(storyLoad()));
 $('titleBtn').addEventListener('click',()=>{$('result').hidden=true;resetGame();refreshTitle();$('title').hidden=false;});
@@ -78,14 +83,15 @@ function resetGame(){if(dialogOpen){dialogOpen=false;dlgQ=[];dlgEnd=null;$('dial
   for(const d of decals)scene.remove(d.m);decals.length=0;timers.length=0;clearFx();clearItems();clearParty();if(state&&state.mapOpen){$('mapScr').hidden=true;}
   if(boss)for(const k of['shadowM','borderM','wardM','thread'])if(boss[k])scene.remove(boss[k]);clearCjRings();for(const n of nums)n.el.remove();nums.length=0;boss=null;$('bhud').hidden=true;init();}
 function init(){MASTER.used=MASTER.on;$('verTxt').textContent=GAME_VERSION;$('verList').textContent=Object.entries(FILE_VERSIONS).map(([f,v])=>f+' '+v).join(' · ');stats={time:0,dmg:0,kills:0,blooms:0,parries:0,sways:0,groggy:0,joints:0,ults:0,purified:0,taken:0,switches:0,countered:0,runeBreak:0,items:0,swaps:0};flags={};
-  state={mode:selMode,chapter:selChapter,proDone:selMode!=='story',stageId:selStage,slowT:0,invertT:0,lockTagT:0,lockSwT:0,blankT:0,time:0,running:false,paused:false,mapOpen:false,over:false,win:false,stage:'wave',dirT:0,wi:0,lastSpawn:0,runeWaveT:4,bcallT:0};
+  state={training:!!(STAGES.find(s=>s.id===selStage)||{}).training,mode:selMode,chapter:selChapter,proDone:selMode!=='story',stageId:selStage,slowT:0,invertT:0,lockTagT:0,lockSwT:0,blankT:0,time:0,running:false,paused:false,mapOpen:false,over:false,win:false,stage:'wave',dirT:0,wi:0,lastSpawn:0,runeWaveT:4,bcallT:0};
   setPartyOrder(guestSelected());P=newPlayer();PARTY=newParty();clearParty();brushW.visible=true;swordW.visible=false;pMesh.rotation.x=0;camX=P.x;camZ=P.z;hitstop=0;
   for(const k in uiCache)delete uiCache[k];$('banner').style.opacity=0;$('say').style.opacity=0;}
-function startGame(){state.running=true;setTheme(curStage().theme);
+function startGame(){state.running=true;setTheme(curStage().theme);$('trainHud').hidden=!state.training;if(state.training){trainReset();trainHud();banner('연습장 — 허수아비는 공격하지 않고 체력이 줄지 않습니다 · 위 측정판에서 딜량 확인',4);masterApplyPreset();return;}
+  masterApplyPreset();
   if(!curStage().waves&&state.mode!=='story')later(0.3,()=>banner('전투 — C 가드(맞기 직전 = 패링) · Shift 회피(타이밍 = 스웨이) · 강공격 = 가드파쇄 · Z/X/V 공동 오의',5));
   if(!curStage().waves)return;later(9,()=>banner('교대: 1 연우 · 2 연하 · 3 매향 (왼쪽 파티 칸을 눌러도 교대) — 교대하면 진입 공격이 나갑니다',4.5));banner('【붓 모드】 공격으로 먹선 낙인을 새기세요 · 최대 5중첩',4.5);}
 let selStage='cheongok',selMode='single',selChapter=0;
-init();refreshTitle();
+init();refreshTitle();masterInit();
 
 /* ================= 루프 ================= */
 let last=performance.now();

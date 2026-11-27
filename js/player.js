@@ -1,4 +1,4 @@
-/* MFT 블루잉크 : 천년청묵 · js/player.js · v1.4
+/* MFT 블루잉크 : 천년청묵 · js/player.js · v1.5
    연우의 행동 · 스킬 · 전환 · 점프 · 궁극기 */
 'use strict';
 /* ================= 플레이어 수치 ================= */
@@ -42,7 +42,7 @@ function dealE(e,v,crit,src,extra){if(e.dead)return false;const pierce=extra&&ex
   }
   if(e.vuln>0)v*=1.3;if(e.groggy>0)v*=CONFIG.combat.groggyDamageMul;if(e.samra>0){v*=1.5;crit=true;}
   if(P.swayBoost>0)v*=CONFIG.combat.swayBonus;if(masterOn('oneShot'))v*=10;
-  v=Math.max(1,Math.round(v));e.hp-=v;e.flash=0.08;e.barDirty=true;stats.dmg+=v;P.ult=Math.min(100,P.ult+v*CONFIG.ult.gainPerDamage);partyUltGain(v);
+  v=Math.max(1,Math.round(v));e.hp-=v;e.flash=0.08;e.barDirty=true;stats.dmg+=v;if(state.training)trainLog(v,crit);P.ult=Math.min(100,P.ult+v*CONFIG.ult.gainPerDamage);if(src!=='ult')ougiGain(v*CONFIG.ougi.gainPerDamage);partyUltGain(v);
   if(src==='melee'||src==='ranged'){addYr(gb?CONFIG.resource.yrStrong:CONFIG.resource.yrHit);supGain(gb?CONFIG.support.strong:CONFIG.support.hit);}
   popNum(e.x,(e.y||0)+1.6+rand(0,0.5),e.z,v,crit?'crit':'');
   staggerHit(e,v,extra);
@@ -201,13 +201,13 @@ function doUlt(){if(P.char==='yeonwoo'&&P.hwag&&P.nokgi<=0)return doNokgi();if(P
 function addZone(x,z,r,t){const m=new T.Mesh(flatGeo(new T.CircleGeometry(r,48)),MB(0x6fe0b8,0.15));m.position.set(x,0.07,z);scene.add(m);zones.push({x,z,r,t,max:t,m});}
 
 /* ================= 입력 큐 ================= */
-function ready(q){if(q==='dodge')return P.dodgeCd<=0&&P.y<=0;if(q==='dash')return P.cds.dash<=0&&P.y<=0;if(q==='jump')return P.y<=0&&P.vy<=0;if(q==='sw')return P.cds.sw<=0&&canSwitchChar();if(q==='s1'||q==='s2'){const id=skillId(q[1]);return P.cds[id]<=0&&P.yr>=skillCost(id);}if(q==='ult')return P.ult>=100||(P.char==='yeonwoo'&&P.hwag&&P.nokgi<=0);return true;}
+function ready(q){if(q==='dodge')return P.dodgeCd<=0&&P.y<=0;if(q==='dash')return P.cds.dash<=0&&P.y<=0;if(q==='jump')return P.y<=0&&P.vy<=0;if(q==='sw')return P.cds.sw<=0&&canSwitchChar();if(q==='s1'||q==='s2'){const id=skillId(q[1]);return P.cds[id]<=0&&P.yr>=skillCost(id);}if(q==='o1'||q==='o2')return ougiReady(+q[1]);if(q==='ult')return P.ult>=100||(P.char==='yeonwoo'&&P.hwag&&P.nokgi<=0);return true;}
 function canDo(q){const a=P.act;if(P.stagger>0||P.dead)return false;if(P.guarding&&q!=='dodge'&&q!=='jump')return false;if(!a)return true;if(a.name!=='atk')return false;if(q==='sw')return a.t>=a.hitAt;if(q==='dodge'||q==='jump'||q==='dash')return a.t>=a.hitAt*0.5;return a.t>=a.dur*0.62;}
 function tryQueue(){const q=P.queue;if(!q||!ready(q)||!canDo(q))return;const cont=!!(P.act&&P.act.name==='atk');if(cont)P.act=null;P.queue=null;
   const air=P.y>0.05;
   switch(q){case'jump':P.vy=CONFIG.player.jumpPower;P.y=0.001;P.airAtks=0;burst(P.x,0.2,P.z,0x8a857c,6,3,0.35,0.4);break;
     case'atk':{if(!air&&P.link&&P.link.t>0&&P.char==='yeonwoo'){const L=P.link;P.link=null;doLink(L);break;}if(air){if(P.airAtks<2){P.airAtks++;startAttack(AIR[P.mode],-1);}break;}const idx=(cont||P.comboT>0)&&P.lastIdx>=0?(P.lastIdx+1)%4:0;startAttack(DEF[P.mode][idx],idx);break;}
-    case'str':if(!air&&P.link&&P.link.t>0&&P.char==='yeonwoo'){const L=P.link;P.link=null;doLink(L);break;}if(air)startPlunge();else startAttack(STRONG[P.mode],-1);break;case'dodge':doDodge();break;case'dash':doDash();break;case'sw':doSwitch();break;case's1':doSkill(1);break;case's2':doSkill(2);break;case'ult':doUlt();break;}}
+    case'str':if(!air&&P.link&&P.link.t>0&&P.char==='yeonwoo'){const L=P.link;P.link=null;doLink(L);break;}if(air)startPlunge();else startAttack(STRONG[P.mode],-1);break;case'dodge':doDodge();break;case'dash':doDash();break;case'sw':doSwitch();break;case's1':doSkill(1);break;case'o1':doOugi(1);break;case'o2':doOugi(2);break;case's2':doSkill(2);break;case'ult':doUlt();break;}}
 function runAct(dt){const a=P.act;if(!a)return;a.t+=dt;if(a.update)a.update(dt,a);if(P.act!==a)return;if(a.events)for(const ev of a.events)if(!ev.done&&a.t>=ev.at){ev.done=true;ev.fn(a);if(P.act!==a)return;}if(P.act===a&&a.t>=a.dur){P.act=null;if(a.end)a.end(a);}}
 
 /* ================= 플레이어 업데이트 ================= */

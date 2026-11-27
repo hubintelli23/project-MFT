@@ -1,4 +1,4 @@
-/* MFT 블루잉크 : 천년청묵 · js/guests.js · v1.3
+/* MFT 블루잉크 : 천년청묵 · js/guests.js · v1.5
    해금 동료(4번 슬롯) — data/guests.js의 내용으로 기본 공격 · 강공격 · 점프 공격 · Q/E · 궁극기를 만들어 등록.
    해금 기록은 브라우저에 저장(blueink-unlock), 고른 동료는 blueink-guest. */
 'use strict';
@@ -45,7 +45,7 @@ function gEff(e,o,G){if(e.dead)return;if(o.mark)mark(e,o.mark);if(o.slow)e.slow=
   if(e.type==='boss'){if(o.stun&&!e.barrier&&!(e.armorT>0)){e.action=null;cancelStrikes(e);e.stun=Math.max(e.stun,o.stun*0.6);}}
   else{if(o.stun)e.stun=Math.max(e.stun,o.stun);if(o.root)e.root=Math.max(e.root,o.root);if(o.kb){const a=Math.atan2(e.x-P.x,e.z-P.z);e.kx=Math.sin(a)*o.kb*2;e.kz=Math.cos(a)*o.kb*2;}
     if(o.pull)e.pull={x:P.x+Math.sin(P.ang)*1.5,z:P.z+Math.cos(P.ang)*1.5,t:0.35};}}
-function gHit(e,o,G){const r=pdmg(o.dmg||0);if(!o.dmg){gEff(e,o,G);return;}if(dealE(e,r.v,r.crit,'skill',o.gb?GB:null)&&!e.dead){gEff(e,o,G);burst(e.x,1.2,e.z,o.col||G.color,5,4,0.3,0.35);}}
+function gHit(e,o,G){const r=pdmg(o.dmg||0);if(!o.dmg){gEff(e,o,G);return;}if(dealE(e,r.v,r.crit,'skill',o.pierce?{gb:true,pierce:true}:o.gb?GB:null)&&!e.dead){gEff(e,o,G);burst(e.x,1.2,e.z,o.col||G.color,5,4,0.3,0.35);}}
 function gRun(o,G){const col=o.col||G.color;
   if(o.t==='nova'){ringFx(P.x,P.z,0.5,o.r,col,0.6);burst(P.x,1.4,P.z,col,22,7,0.45);for(const e of enemies){if(e.dead||dist2(P,e)>o.r+e.r)continue;gHit(e,o,G);}shake(0.25);hitstop=Math.max(hitstop,0.06);if(o.yr)addYr(o.yr);}
   else if(o.t==='beam'){const t=faceTarget(o.len);lineFx(P.x,P.z,P.ang,o.len,o.w,col,0.45,0.6);for(const e of enemies){if(e.dead)continue;const dx=e.x-P.x,dz=e.z-P.z,f=dx*Math.sin(P.ang)+dz*Math.cos(P.ang),s=Math.abs(dx*Math.cos(P.ang)-dz*Math.sin(P.ang));if(f>-0.5&&f<o.len+e.r&&s<o.w/2+e.r)gHit(e,o,G);}shake(0.25);}

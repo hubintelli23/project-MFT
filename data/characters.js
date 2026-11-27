@@ -1,4 +1,4 @@
-/* MFT 블루잉크 : 천년청묵 · data/characters.js · v1.4
+/* MFT 블루잉크 : 천년청묵 · data/characters.js · v1.5
    캐릭터 색상 · 크기. 색은 16진수(0xRRGGBB)로 적습니다.
    robe=옷  acc=허리띠  accE=허리띠 발광  hair=머리카락  eye=눈 */
 'use strict';
@@ -52,7 +52,14 @@ const CHARACTERS={
   // 백명신궁 — 태초의 신수 계열
   guya:{ kind:'crow', size:1.2, color:0x1a1416, emissive:0x2a0505, flame:0xff3a2a },                                          // 구야 — 적염의 삼족오
   haya:{ robe:0xf4f8ff, acc:0x5ab8ff, accE:0x0a2a5a, hair:0xf8fbff, eye:0x3a7ae0, scale:1.25, flame:0x5ab8ff },              // 하야 — 청염의 하얀 토끼(옥토 신선)
-  baekya:{ kind:'dragon', size:1.9, color:0xe8e4dc, emissive:0x3a0a0a, flame:0xc8202a, wing:0xd8d0c8, horn:0x2a1a1a, spine:0x8a1018 },  // 백야 — 백룡(침식기) → 흑룡
+  baekya:{ kind:'dragon', size:1.9, color:0xf4f6f8, emissive:0x1a2a3a, flame:0xcfe8ff, wing:0xe8eef4, horn:0xe8e0c8, spine:0x9fc8ff },  // 백야 — 백룡 용형 (백은빛 비늘)
+  heukya:{ kind:'dragon', size:2.0, color:0x141214, emissive:0x3a0508, flame:0xc8202a, wing:0x1a1416, horn:0x2a1a1a, spine:0xc8202a },  // 흑야 — 흑화한 백야 · 흑룡 용형 (검은 비늘 · 붉은 균열)
+  baekyaH:{ robe:0xf4f6f8, acc:0x9fc8ff, accE:0x1a3a6a, hair:0xf8fbff, eye:0x6fa8ff, scale:1.45, aura:0xcfe8ff },   // 백야 — 백룡 인간폼 (백룡의 신위)
+  heukyaH:{ robe:0x1a1416, acc:0xc8202a, accE:0x3a0508, hair:0x0a0a0a, eye:0xe02030, scale:1.48, aura:0x8a1018 },   // 흑야 — 흑룡 인간폼 (멸살의 신마)
+  guyaS:{ robe:0x5a1a14, acc:0xf2d36b, accE:0x3a2a00, hair:0x141010, eye:0xff3a2a, scale:1.3, aura:0xff6a4a },      // 구야 — 신선폼 (선도 부채 · 부적)
+  hayaB:{ kind:'rabbit', size:1.15, color:0xf8fbff, emissive:0x1a2a4a, flame:0x5ab8ff },                              // 하야 — 신수폼 (청염의 하얀 토끼)
+  mukyeon:{ robe:0x1a1a20, acc:0x8a6ac0, accE:0x2a1a3a, hair:0x0a0a0a, eye:0xb08aff, scale:1.32, aura:0x5a3a7a },    // 묵연 — 묵영회 (독천무영)
+  yeonmuk:{ robe:0xe8f0ec, acc:0x6fe0b8, accE:0x1d5a48, hair:0x1a1a1a, eye:0x6fe0b8, scale:1.35, aura:0x6fe0b8 },    // 연묵 — 태초의 수수사 (청명도 · 탁명도)
   zayeong:{   // 자영 (운자 가주) — 연보라 · 보랏빛 불꽃 환술사 · 부채검
     robe:0x8a6ab8, acc:0xe8c8f0, accE:0x3a1a4a, hair:0x2a1a3a, eye:0xc060f0,
     scale:1.3, swordLength:1.3, swordColor:0xe8d0ff, swordGlow:0x6a3a9a, flame:0xb070ff,

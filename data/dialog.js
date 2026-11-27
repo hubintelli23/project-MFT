@@ -1,4 +1,4 @@
-/* MFT 블루잉크 : 천년청묵 · data/dialog.js · v1.2
+/* MFT 블루잉크 : 천년청묵 · data/dialog.js · v1.5
    대사 · 안내 문구. n=말하는 사람, t=대사.
    말투(v1.2): 매향 = 연우를 「오빠」라 부르는 반말 · 활달한 성격 / 연하 = 연우를 「도련님」이라 부르는 존댓말 · 차분한 성격 */
 'use strict';
@@ -40,7 +40,10 @@ const DIALOG={
     baekrin:{intro:[],outro:[]}, cheonghwi:{intro:[],outro:[]}, jeokseom:{intro:[],outro:[]}, noknyeong:{intro:[],outro:[]},
     jayo:{intro:[],outro:[]}, hwangroe:{intro:[],outro:[]}, hongak:{intro:[],outro:[]}, heukrang:{intro:[],outro:[]},
     guya:{intro:[],outro:[]}, haya:{intro:[],outro:[]},
-    baekya:{
+    baekya:{intro:[],outro:[
+        {n:'',t:'백은빛 비늘이 갈라지는 순간, 그 틈으로 칠흑이 번져 나온다. 백야가 짊어진 인과의 찌꺼기가 마침내 넘쳐흐른다.'}]},
+    mukyeon:{intro:[],outro:[]}, yeonmuk:{intro:[],outro:[]}, dummy:{intro:[],outro:[]},
+    heukya:{
       intro:[],
       climax:[   // 설정집 '백명 0계 최종전' 서사 대사 — 2페이즈(칠흑 비늘 결계)에서 나옴
         {n:'매향',t:'오빠, 혼자서 모든 먹물을 뒤집어쓰지 마! 내가 뿌리내린 대지는 아직 오빠를 버리지 않았어!'},
@@ -63,5 +66,5 @@ const DIALOG={
   },
   bossApproach:'청옥림의 수호자가 다가온다…',
   bossStart:'가주급 보스전 — 청류 · 청류의 수호신',
-  nameColors:{'연우':'#1f8a68','청류':'#1f5a80','매향':'#8a5a6e','연하':'#b23a5a','백진':'#7a8494','천제혁':'#8a1018','자영':'#7a4aa8','이겸':'#8a7a20','사현':'#8a1a28','월령':'#4a6a9a','윤재':'#2a5a78','설령':'#3a9a8a','무하':'#8a7040','연휘':'#5a4a98','도윤':'#a07020','하야':'#3a7ae0','구야':'#c02020','백야':'#141414'},
+  nameColors:{'연우':'#1f8a68','청류':'#1f5a80','매향':'#8a5a6e','연하':'#b23a5a','백진':'#7a8494','천제혁':'#8a1018','자영':'#7a4aa8','이겸':'#8a7a20','사현':'#8a1a28','월령':'#4a6a9a','윤재':'#2a5a78','설령':'#3a9a8a','무하':'#8a7040','연휘':'#5a4a98','도윤':'#a07020','하야':'#3a7ae0','구야':'#c02020','백야':'#4a6a9a','흑야':'#141414','묵연':'#5a3a7a','연묵':'#1d6a58'},
 };

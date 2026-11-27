@@ -1,8 +1,55 @@
 {
   "project": "MFT 블루잉크 : 천년청묵 — 전투 체험판",
-  "currentVersion": "v1.4",
+  "currentVersion": "v1.5",
   "rule": "새 버전을 만들 때마다 updates 맨 앞에 항목을 추가합니다. files.added = 새로 생긴 파일, files.changed = 내용이 바뀌어 버전이 올라간 파일, files.removed = 삭제된 파일",
   "updates": [
+    {
+      "version": "v1.5",
+      "date": "2026-11-27",
+      "title": "오의 · 연습장 · 보스 형태 분리 · 묵연 · 연묵",
+      "changes": [
+        "개인 오의(G) · 궁극 오의(T) 단축키와 오의 게이지(0~200) 추가 — 연우 · 연하 · 매향(형태별) · 해금 동료 10명, 궁극 오의는 4단계 연출",
+        "연습장: 공격하지 않고 체력이 줄지 않는 허수아비 + 딜 측정판(총 피해 · DPS · 최대 한 방 · 타수 · 치명타율) · 작은 허수아비 3",
+        "백야와 흑야를 별도 보스로 분리 — 백야: 백룡 인간폼 → 용형 / 흑야: 흑룡 인간폼(재앙 인장) → 용형(칠흑 비늘 결계) → 공백의 심연",
+        "구야 · 하야: 1페이즈 신선폼 · 2페이즈 신수폼 (모델 교체) — 구야 선도반사결계 · 음양묶음, 하야 화원의 꽃 · 꽃잎 잔영",
+        "신규 보스 묵연(묵영회) · 연묵(청명도 → 탁명도 → 합일 3형태), 스토리 26장",
+        "공동 오의(Z · X · V): 참여 인물이 모두 살아 있으면 누구를 조작하든 사용 가능",
+        "강공격 홀드 시간 0.5초 → 2.5초",
+        "마스터 모드: 타이틀에서 정한 치트 · 시작 백묵화 단계 · 청명도 · 속도가 저장되고 게임 시작 시 적용, 「오의 게이지 가득」 추가"
+      ],
+      "files": {
+        "added": [
+          "js/ougi.js",
+          "js/bosses/mukyeon.js",
+          "js/bosses/yeonmuk.js",
+          "js/bosses/dummy.js"
+        ],
+        "changed": [
+          "index.html",
+          "README.md",
+          "updates.json",
+          "css/style.css",
+          "data/config.js",
+          "data/characters.js",
+          "data/enemies.js",
+          "data/dialog.js",
+          "data/story.js",
+          "data/guests.js",
+          "js/version.js",
+          "js/assets/avatars.js",
+          "js/player.js",
+          "js/combat.js",
+          "js/boss.js",
+          "js/bosses/baekmyeong.js",
+          "js/party.js",
+          "js/master.js",
+          "js/ui.js",
+          "js/guests.js",
+          "js/main.js"
+        ],
+        "removed": []
+      }
+    },
     {
       "version": "v1.4",
       "date": "2026-11-26",

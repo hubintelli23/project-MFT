@@ -1,4 +1,4 @@
-/* MFT 블루잉크 : 천년청묵 · js/party.js · v1.4
+/* MFT 블루잉크 : 천년청묵 · js/party.js · v1.5
    교대 시스템 — 연우 · 연하 · 매향 (1·2·3 교대, 교대 진입 공격, 쓰러지면 자동 교대, 지원 개입)
    연하·매향의 전투 기술 · 매화 진. 수치는 data/skills.js · data/characters.js · data/config.js */
 'use strict';
@@ -12,12 +12,12 @@ let PM=pMesh;
 
 /* ---------- 지원 등장(카메오) : 대기 중인 동료가 잠깐 나타남 ---------- */
 const cameos={};
-function showCameo(id,dur){if(id===P.char)return;const a=P.ang+(id==='yeonha'?-2.2:2.2);cameos[id]={t:dur,x:P.x+Math.sin(a)*1.6,z:P.z+Math.cos(a)*1.6};const m=MESH[id];m.visible=true;m.rotation.set(0,P.ang,0);m.position.set(cameos[id].x,0,cameos[id].z);burst(cameos[id].x,1.2,cameos[id].z,CHARACTERS[id].color,14,4,0.4,0.6);}
+function showCameo(id,dur){if(id===P.char)return;const a=P.ang+({yeonha:-2.2,maehyang:2.2,yeonwoo:PI}[id]||2.8);cameos[id]={t:dur,x:P.x+Math.sin(a)*1.6,z:P.z+Math.cos(a)*1.6};const m=MESH[id];m.visible=true;m.rotation.set(0,P.ang,0);m.position.set(cameos[id].x,0,cameos[id].z);burst(cameos[id].x,1.2,cameos[id].z,CHARACTERS[id].color,14,4,0.4,0.6);}
 function updateCameos(dt){for(const id in cameos){const c=cameos[id];c.t-=dt;if(id===P.char){delete cameos[id];continue;}const m=MESH[id];m.position.set(c.x,Math.sin(Math.min(1,c.t)*PI)*0.2,c.z);m.userData.piv.rotation.x=-PI*0.8;if(c.t<=0){m.visible=false;burst(c.x,1.2,c.z,CHARACTERS[id].color,8,3,0.35,0.5);delete cameos[id];}}}
 
 /* ---------- 교대 ---------- */
-function saveChar(){const m=PARTY[P.char];m.hp=P.hp;m.maxHp=P.maxHp;m.ult=P.ult;m.mode=P.mode;}
-function loadChar(id){const m=PARTY[id];P.char=id;P.hp=m.hp;P.maxHp=m.maxHp;P.ult=m.ult;P.mode=(id==='yeonwoo'||ALT_MODE[id])?m.mode:id;setCharWeapon(id,P.mode);
+function saveChar(){const m=PARTY[P.char];m.hp=P.hp;m.maxHp=P.maxHp;m.ult=P.ult;m.mode=P.mode;m.ougi=P.ougi||0;}
+function loadChar(id){const m=PARTY[id];P.char=id;P.hp=m.hp;P.maxHp=m.maxHp;P.ult=m.ult;P.ougi=m.ougi||0;P.mode=(id==='yeonwoo'||ALT_MODE[id])?m.mode:id;setCharWeapon(id,P.mode);
   for(const k in MESH){MESH[k].visible=k===id||!!cameos[k];if(k===id)delete cameos[k];}PM=MESH[id];PM.rotation.set(0,P.ang,0);
   if(id==='yeonwoo'){brushW.visible=P.mode==='brush';swordW.visible=P.mode==='sword';}}
 function trySwap(idx){const id=PARTY_ORDER[idx];if(!id||!state.running||state.paused||state.mapOpen||dialogOpen||P.dead||state.win)return false;
